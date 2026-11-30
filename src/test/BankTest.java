@@ -1,3 +1,4 @@
+
 package test;
 
 import main.BankAccount;
@@ -36,7 +37,7 @@ public class BankTest {
             // Expected exception.
         }
     }
-    
+
     @Test
     public void testAddAccountRejectsDuplicateId() {
         Bank bank = new Bank();
@@ -48,7 +49,6 @@ public class BankTest {
         } catch (IllegalArgumentException e) {
             // Expected exception.
         }
-
     }
 
     @Test
@@ -146,7 +146,7 @@ public class BankTest {
 
         assertEquals(100, bank.getAccount("12345").getBalance(), 0.01);
     }
-        
+
     @Test
     public void testCreateAccountAddsAccountToBank() {
         Bank bank = new Bank();
@@ -298,6 +298,70 @@ public class BankTest {
         } catch (IllegalArgumentException e) {
             // Expected exception
         }
+    }
+
+    @Test
+    public void testCustomerCanOwnMultipleAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+
+        String firstId = bank.createAccountForCustomer("owen");
+        String secondId = bank.createAccountForCustomer("owen");
+
+        assertNotEquals(firstId, secondId);
+        assertEquals(2, bank.getCustomer("owen").getAccountIds().size());
+        assertTrue(bank.getCustomer("owen").getAccountIds().contains(firstId));
+        assertTrue(bank.getCustomer("owen").getAccountIds().contains(secondId));
+    }
+
+    @Test
+    public void testDifferentCustomersHaveDifferentAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+        bank.registerCustomer("harry", "password456");
+
+        String owenAccount = bank.createAccountForCustomer("owen");
+        String harryAccount = bank.createAccountForCustomer("harry");
+
+        assertTrue(bank.getCustomer("owen").getAccountIds().contains(owenAccount));
+        assertTrue(bank.getCustomer("harry").getAccountIds().contains(harryAccount));
+        assertTrue(!bank.getCustomer("owen").getAccountIds().contains(harryAccount));
+    }
+
+    @Test
+    public void testCannotCreateAccountForUnknownCustomer() {
+        Bank bank = new Bank();
+
+        try {
+            bank.createAccountForCustomer("unknown");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertEquals(0, bank.getAccountIds().size());
+    }
+
+    @Test
+    public void testClosingAccountRemovesItFromCustomer() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+        bank.registerCustomer("harry", "password456");
+
+        String firstAccount = bank.createAccountForCustomer("owen");
+        String secondAccount = bank.createAccountForCustomer("owen");
+        String harryAccount = bank.createAccountForCustomer("harry");
+
+        bank.closeAccount(firstAccount);
+
+        assertTrue(!bank.getAccountIds().contains(firstAccount));
+        assertTrue(!bank.getCustomer("owen").getAccountIds().contains(firstAccount));
+
+        assertTrue(bank.getAccountIds().contains(secondAccount));
+        assertTrue(bank.getCustomer("owen").getAccountIds().contains(secondAccount));
+
+        assertTrue(bank.getAccountIds().contains(harryAccount));
+        assertTrue(bank.getCustomer("harry").getAccountIds().contains(harryAccount));
     }
 
     @Test
