@@ -117,4 +117,35 @@ public class Bank {
 
         return customer;
     }
+
+    // Returns only the account IDs that belong to the given customer.
+    public List<String> getAccountIdsForCustomer(String username) {
+        return getCustomer(username).getAccountIds();
+    }
+
+    // Returns the account only if the given customer owns it, so customers
+    // cannot view or manage accounts that belong to someone else.
+    public BankAccount getAccountForCustomer(String username, String accountId) {
+        Customer customer = getCustomer(username);
+
+        if (!customer.ownsAccount(accountId)) {
+            throw new IllegalArgumentException("You do not have access to this account.");
+        }
+
+        return getAccount(accountId);
+    }
+
+    // Transfers money between two accounts that both belong to the given customer.
+    public void transferForCustomer(String username, String sourceId, String destinationId, double amount) {
+        BankAccount source = getAccountForCustomer(username, sourceId);
+        BankAccount destination = getAccountForCustomer(username, destinationId);
+
+        source.transfer(destination, amount);
+    }
+
+    // Closes an account only if the given customer owns it.
+    public void closeAccountForCustomer(String username, String accountId) {
+        getAccountForCustomer(username, accountId);
+        closeAccount(accountId);
+    }
 }

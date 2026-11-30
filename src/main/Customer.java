@@ -79,7 +79,9 @@ public class Customer {
     public void removeAccount(String accountId) {
         accountIds.remove(accountId);
     }
-
+    public boolean ownsAccount(String accountId) {
+        return accountIds.contains(accountId);
+    }
     public List<String> getAccountIds() {
         return new ArrayList<>(accountIds);
     }

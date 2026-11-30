@@ -48,8 +48,14 @@ public abstract class Menu {
         return false;
     }
 
+    // The accounts this menu is allowed to choose from. Administrators can see
+    // every account; ClientMenu overrides this to show only the customer's own.
+    protected List<String> getSelectableAccountIds() {
+        return bank.getAccountIds();
+    }
+
     protected String selectAccountId(String excludedAccountId) {
-        List<String> accountIds = bank.getAccountIds();
+        List<String> accountIds = getSelectableAccountIds();
         String prompt = "Select an account:";
         String emptyMessage = "There are no accounts available.";
         if (excludedAccountId != null) {

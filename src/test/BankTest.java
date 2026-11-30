@@ -301,7 +301,6 @@ public class BankTest {
     }
 
     @Test
-<<<<<<< HEAD
     public void testLoginReturnsCorrectCustomer() {
         Bank bank = new Bank();
         bank.registerCustomer("customer1", "password123");
@@ -400,7 +399,9 @@ public class BankTest {
         Customer actualCustomer = bank.loginCustomer("customer1", "my password 123");
 
         assertSame(expectedCustomer, actualCustomer);
-=======
+    }
+
+    @Test
     public void testCustomerCanOwnMultipleAccounts() {
         Bank bank = new Bank();
         bank.registerCustomer("owen", "password123");
@@ -453,6 +454,141 @@ public class BankTest {
 
         assertTrue(!bank.getCustomer("owen").getAccountIds().contains(accountId));
         assertTrue(!bank.getAccountIds().contains(accountId));
->>>>>>> origin/multiple-customer-accounts
+    }
+
+    @Test
+    public void testCustomerOnlySeesTheirOwnAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        bank.registerCustomer("josh", "password456");
+
+        String bhumanAccount = bank.createAccountForCustomer("bhuman");
+        String joshAccount = bank.createAccountForCustomer("josh");
+
+        assertEquals(1, bank.getAccountIdsForCustomer("bhuman").size());
+        assertTrue(bank.getAccountIdsForCustomer("bhuman").contains(bhumanAccount));
+        assertTrue(!bank.getAccountIdsForCustomer("bhuman").contains(joshAccount));
+    }
+
+    @Test
+    public void testCustomerCanGetTheirOwnAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        String accountId = bank.createAccountForCustomer("bhuman");
+
+        assertSame(bank.getAccount(accountId), bank.getAccountForCustomer("bhuman", accountId));
+    }
+
+    @Test
+    public void testCustomerCannotGetAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        bank.registerCustomer("josh", "password456");
+        String joshAccount = bank.createAccountForCustomer("josh");
+
+        try {
+            bank.getAccountForCustomer("bhuman", joshAccount);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+    }
+
+    @Test
+    public void testCustomerCannotGetUnownedAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        String unownedAccount = bank.createAccount();
+
+        try {
+            bank.getAccountForCustomer("bhuman", unownedAccount);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+    }
+
+    @Test
+    public void testCustomerCanTransferBetweenTheirOwnAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        String first = bank.createAccountForCustomer("bhuman");
+        String second = bank.createAccountForCustomer("bhuman");
+        bank.getAccount(first).deposit(100);
+
+        bank.transferForCustomer("bhuman", first, second, 40);
+
+        assertEquals(60, bank.getAccount(first).getBalance(), 0.001);
+        assertEquals(40, bank.getAccount(second).getBalance(), 0.001);
+    }
+
+    @Test
+    public void testCustomerCannotTransferFromAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        bank.registerCustomer("josh", "password456");
+        String bhumanAccount = bank.createAccountForCustomer("bhuman");
+        String joshAccount = bank.createAccountForCustomer("josh");
+        bank.getAccount(joshAccount).deposit(100);
+
+        try {
+            bank.transferForCustomer("bhuman", joshAccount, bhumanAccount, 50);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertEquals(100, bank.getAccount(joshAccount).getBalance(), 0.001);
+        assertEquals(0, bank.getAccount(bhumanAccount).getBalance(), 0.001);
+    }
+
+    @Test
+    public void testCustomerCannotTransferIntoAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        bank.registerCustomer("josh", "password456");
+        String bhumanAccount = bank.createAccountForCustomer("bhuman");
+        String joshAccount = bank.createAccountForCustomer("josh");
+        bank.getAccount(bhumanAccount).deposit(100);
+
+        try {
+            bank.transferForCustomer("bhuman", bhumanAccount, joshAccount, 50);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertEquals(100, bank.getAccount(bhumanAccount).getBalance(), 0.001);
+        assertEquals(0, bank.getAccount(joshAccount).getBalance(), 0.001);
+    }
+
+    @Test
+    public void testCustomerCanCloseTheirOwnAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        String accountId = bank.createAccountForCustomer("bhuman");
+
+        bank.closeAccountForCustomer("bhuman", accountId);
+
+        assertTrue(!bank.getAccountIds().contains(accountId));
+        assertTrue(!bank.getAccountIdsForCustomer("bhuman").contains(accountId));
+    }
+
+    @Test
+    public void testCustomerCannotCloseAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("bhuman", "password123");
+        bank.registerCustomer("josh", "password456");
+        String joshAccount = bank.createAccountForCustomer("josh");
+
+        try {
+            bank.closeAccountForCustomer("bhuman", joshAccount);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertTrue(bank.getAccountIds().contains(joshAccount));
+        assertTrue(bank.getAccountIdsForCustomer("josh").contains(joshAccount));
     }
 }
