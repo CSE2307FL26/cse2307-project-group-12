@@ -1,7 +1,9 @@
+
 package test;
 
 import main.BankAccount;
 import main.Bank;
+import main.Customer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -35,7 +37,7 @@ public class BankTest {
             // Expected exception.
         }
     }
-    
+
     @Test
     public void testAddAccountRejectsDuplicateId() {
         Bank bank = new Bank();
@@ -47,7 +49,6 @@ public class BankTest {
         } catch (IllegalArgumentException e) {
             // Expected exception.
         }
-
     }
 
     @Test
@@ -145,7 +146,7 @@ public class BankTest {
 
         assertEquals(100, bank.getAccount("12345").getBalance(), 0.01);
     }
-        
+
     @Test
     public void testCreateAccountAddsAccountToBank() {
         Bank bank = new Bank();
@@ -345,12 +346,122 @@ public class BankTest {
     public void testClosingAccountRemovesItFromCustomer() {
         Bank bank = new Bank();
         bank.registerCustomer("owen", "password123");
+        bank.registerCustomer("harry", "password456");
 
-        String accountId = bank.createAccountForCustomer("owen");
+        String firstAccount = bank.createAccountForCustomer("owen");
+        String secondAccount = bank.createAccountForCustomer("owen");
+        String harryAccount = bank.createAccountForCustomer("harry");
 
-        bank.closeAccount(accountId);
+        bank.closeAccount(firstAccount);
 
-        assertTrue(!bank.getCustomer("owen").getAccountIds().contains(accountId));
-        assertTrue(!bank.getAccountIds().contains(accountId));
+        assertTrue(!bank.getAccountIds().contains(firstAccount));
+        assertTrue(!bank.getCustomer("owen").getAccountIds().contains(firstAccount));
+
+        assertTrue(bank.getAccountIds().contains(secondAccount));
+        assertTrue(bank.getCustomer("owen").getAccountIds().contains(secondAccount));
+
+        assertTrue(bank.getAccountIds().contains(harryAccount));
+        assertTrue(bank.getCustomer("harry").getAccountIds().contains(harryAccount));
+    }
+
+    @Test
+    public void testLoginReturnsCorrectCustomer() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+        bank.registerCustomer("customer2", "password456");
+        Customer expectedCustomer = bank.getCustomer("customer2");
+
+        Customer actualCustomer = bank.loginCustomer("customer2", "password456");
+
+        assertSame(expectedCustomer, actualCustomer);
+    }
+
+    @Test
+    public void testLoginRejectsIncorrectPassword() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer("customer1", "wrongPassword");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginRejectsUnknownUsername() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer("unknown", "password123");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginRejectsEmptyUsername() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer("", "password123");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginRejectsEmptyPassword() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer("customer1", "");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginRejectsNullUsername() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer(null, "password123");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginRejectsNullPassword() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "password123");
+
+        try {
+            bank.loginCustomer("customer1", null);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testLoginAcceptsPasswordWithSpaces() {
+        Bank bank = new Bank();
+        bank.registerCustomer("customer1", "my password 123");
+        Customer expectedCustomer = bank.getCustomer("customer1");
+
+        Customer actualCustomer = bank.loginCustomer("customer1", "my password 123");
+
+        assertSame(expectedCustomer, actualCustomer);
     }
 }
