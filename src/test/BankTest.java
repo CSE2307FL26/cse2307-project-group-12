@@ -365,6 +365,66 @@ public class BankTest {
     }
 
     @Test
+    public void testCustomerCanGetOwnAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String accountId = bank.createAccountForCustomer("alice");
+
+        assertSame(bank.getAccount(accountId), bank.getAccount(alice, accountId));
+    }
+
+    @Test
+    public void testCustomerCannotGetAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        bank.createAccountForCustomer("alice");
+        String bobAccountId = bank.createAccountForCustomer("bob");
+
+        try {
+            bank.getAccount(alice, bobAccountId);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+    }
+
+    @Test
+    public void testCustomerCanCloseOwnAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String accountId = bank.createAccountForCustomer("alice");
+
+        bank.closeAccount(alice, accountId);
+
+        assertTrue(!bank.getAccountIds().contains(accountId));
+        assertTrue(!alice.getAccountIds().contains(accountId));
+    }
+
+    @Test
+    public void testCustomerCannotCloseAnotherCustomersAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        bank.createAccountForCustomer("alice");
+        String bobAccountId = bank.createAccountForCustomer("bob");
+
+        try {
+            bank.closeAccount(alice, bobAccountId);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+
+        assertTrue(bank.getAccountIds().contains(bobAccountId));
+        assertTrue(bank.getCustomer("bob").getAccountIds().contains(bobAccountId));
+    }
+
+    @Test
     public void testLoginReturnsCorrectCustomer() {
         Bank bank = new Bank();
         bank.registerCustomer("customer1", "password123");
