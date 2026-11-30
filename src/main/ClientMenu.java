@@ -87,6 +87,7 @@ public class ClientMenu extends Menu {
         System.out.println("7. Open a new account");
         System.out.println("8. Choose another account");
         System.out.println("9. Exit the app");
+        System.out.println("10. View my accounts");
     }
 
     public void processInput(int selection) {
@@ -118,6 +119,28 @@ public class ClientMenu extends Menu {
                     selectedAccountId = accountId;
                 }
                 break;
+            case 10:
+                performViewAccounts();
+                break;
+        }
+    }
+
+    public void performViewAccounts() {
+        if (loggedInCustomer == null) {
+            System.out.println("Please log in to view your accounts.");
+            return;
+        }
+
+        List<String> accountIds = loggedInCustomer.getAccountIds();
+        System.out.println("Accounts for " + loggedInCustomer.getUsername() + ":");
+        if (accountIds.isEmpty()) {
+            System.out.println("You do not have any bank accounts yet.");
+            return;
+        }
+
+        for (String accountId : accountIds) {
+            BankAccount account = bank.getAccount(accountId);
+            System.out.printf("%s - Balance: %.2f%n", accountId, account.getBalance());
         }
     }
 
@@ -205,7 +228,7 @@ public class ClientMenu extends Menu {
 
     public void performCreateAccount() {
         try {
-            String newAccountId = bank.createAccount();
+            String newAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
             System.out.println("New account created: " + newAccountId);
             System.out.println("Use \"Choose another account\" to switch to it.");
         } catch (IllegalArgumentException e) {
@@ -218,7 +241,7 @@ public class ClientMenu extends Menu {
         System.out.println("1. Open a new account");
         System.out.println("2. Exit the app");
         if (getUserSelection(2) == 1) {
-            return bank.createAccount();
+            return bank.createAccountForCustomer(loggedInCustomer.getUsername());
         }
         return null;
     }
@@ -268,7 +291,7 @@ public class ClientMenu extends Menu {
                 }
             }
             displayOptions();
-            selection = getUserSelection(9);
+            selection = getUserSelection(10);
             processInput(selection);
         }
         return MenuResult.EXIT;
