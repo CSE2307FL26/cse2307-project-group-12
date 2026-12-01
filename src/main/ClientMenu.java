@@ -87,7 +87,8 @@ public class ClientMenu extends Menu {
         System.out.println("7. Open a new account");
         System.out.println("8. Choose another account");
         System.out.println("9. View my accounts");
-        System.out.println("10. Exit the app");
+        System.out.println("10. Log out");
+        System.out.println("11. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -285,14 +286,16 @@ public class ClientMenu extends Menu {
         }
     }
 
-    private String openAccountOrExit() {
+    private int handleNoAccountMenu() {
         System.out.println("There are no accounts available.");
         System.out.println("1. Open a new account");
-        System.out.println("2. Exit the app");
-        if (getUserSelection(2) == 1) {
-            return bank.createAccountForCustomer(loggedInCustomer.getUsername());
+        System.out.println("2. Log out");
+        System.out.println("3. Exit the app");
+        int choice = getUserSelection(3);
+        if (choice == 1) {
+            selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
         }
-        return null;
+        return choice;
     }
 
     @Override
@@ -309,10 +312,13 @@ public class ClientMenu extends Menu {
                     break;
                 case 2:
                     if (performLogin()) {
-                        if (runBankingMenu() == MenuResult.EXIT) {
+                        MenuResult result = runBankingMenu();
+                        loggedInCustomer = null;
+                        selectedAccountId = null;
+                        if (result == MenuResult.EXIT) {
                             return MenuResult.EXIT;
                         }
-                        loggedInCustomer = null;
+                        System.out.println("Logged out.");
                     }
                     break;
                 case 3:
@@ -324,25 +330,28 @@ public class ClientMenu extends Menu {
     }
 
     private MenuResult runBankingMenu() {
-        int selection = -1;
-        while (selection != 10) {
+        while (true) {
             if (selectedAccountId == null) {
                 if (loggedInCustomer.getAccountIds().isEmpty()) {
-                    selectedAccountId = openAccountOrExit();
-                    if (selectedAccountId == null) {
+                    if (handleNoAccountMenu() == 3) {
                         return MenuResult.EXIT;
                     }
                 } else {
                     selectedAccountId = selectAccountId(loggedInCustomer.getAccountIds());
-                    if (selectedAccountId == null) {
-                        return MenuResult.BACK;
-                    }
+                }
+                if (selectedAccountId == null) {
+                    return MenuResult.BACK;
                 }
             }
             displayOptions();
-            selection = getUserSelection(10);
+            int selection = getUserSelection(11);
+            if (selection == 10) {
+                return MenuResult.BACK;
+            }
+            if (selection == 11) {
+                return MenuResult.EXIT;
+            }
             processInput(selection);
         }
-        return MenuResult.EXIT;
     }
 }
