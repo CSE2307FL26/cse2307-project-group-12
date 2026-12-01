@@ -54,17 +54,6 @@ public class Bank {
         return accountId;
     }
 
-    // Keep public for the current admin menu. Revisit once callers use customer-specific lookup.
-    public BankAccount getAccount(String accountId) {
-        BankAccount account = bankAccounts.get(accountId);
-
-        if (account == null) {
-            throw new IllegalArgumentException("Account not found.");
-        }
-
-        return account;
-    }
-
     public BankAccount getAccount(Customer customer, String accountId) {
         if (customer == null || customers.get(customer.getUsername()) != customer) {
             throw new IllegalArgumentException("Customer not found.");

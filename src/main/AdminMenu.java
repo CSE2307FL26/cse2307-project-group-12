@@ -32,8 +32,17 @@ public class AdminMenu extends Menu {
     }
 
     private BankAccount selectAccount() {
-        String accountId = selectAccountId(bank.getAccountIds());
-        return accountId == null ? null : bank.getAccount(accountId);
+        List<Customer> customers = bank.getCustomers();
+        if (customers.isEmpty()) {
+            System.out.println("There are no registered customers.");
+            return null;
+        }
+        Customer customer = selectCustomer(customers, "Select a customer:");
+        if (customer == null) {
+            return null;
+        }
+        String accountId = selectAccountId(customer.getAccountIds());
+        return accountId == null ? null : bank.getAccount(customer, accountId);
     }
 
     public void performChargeFee() {
@@ -70,8 +79,7 @@ public class AdminMenu extends Menu {
         }
     }
 
-    // Lists every registered customer along with each of their accounts and balances.
-    public void performViewAllCustomers() {
+    private void performViewAllCustomers() {
         List<Customer> customers = bank.getCustomers();
         if (customers.isEmpty()) {
             System.out.println("There are no registered customers.");
@@ -79,17 +87,13 @@ public class AdminMenu extends Menu {
         }
 
         System.out.println("Registered customers:");
-        for (int i = 0; i < customers.size(); i++) {
-            Customer customer = customers.get(i);
-            System.out.println((i + 1) + ". " + customer.getUsername());
-
+        for (Customer customer : customers) {
+            System.out.println(customer.getUsername());
             List<String> accountIds = customer.getAccountIds();
             if (accountIds.isEmpty()) {
                 System.out.println("   (no accounts)");
-            }
-            for (String accountId : accountIds) {
-                double balance = bank.getAccount(accountId).getBalance();
-                System.out.printf("   - %s: %.2f%n", accountId, balance);
+            } else {
+                displayAccounts(accountIds, customer);
             }
         }
     }

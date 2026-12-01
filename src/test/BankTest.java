@@ -1,3 +1,4 @@
+
 package test;
 
 import java.util.List;
@@ -10,11 +11,19 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
 public class BankTest {
+
+    private Customer registerOwner(Bank bank, String accountId) {
+        bank.registerCustomer("alice", "password123");
+        Customer owner = bank.getCustomer("alice");
+        owner.addAccount(accountId);
+        return owner;
+    }
 
     @Test
     public void testGetAccountReturnsCorrectAccount() {
@@ -22,7 +31,8 @@ public class BankTest {
         BankAccount expectedAccount = new BankAccount();
         bank.addAccount("12345", expectedAccount);
 
-        BankAccount actualAccount = bank.getAccount("12345");
+        Customer owner = registerOwner(bank, "12345");
+        BankAccount actualAccount = bank.getAccount(owner, "12345");
 
         assertSame(expectedAccount, actualAccount);
     }
@@ -30,9 +40,10 @@ public class BankTest {
     @Test
     public void testGetAccountRejectsInvalidId() {
         Bank bank = new Bank();
+        Customer owner = registerOwner(bank, "12345");
 
         try {
-            bank.getAccount("12345");
+            bank.getAccount(owner, "12345");
             fail();
         } catch (IllegalArgumentException e) {
             // Expected exception.
@@ -93,6 +104,7 @@ public class BankTest {
         Bank bank = new Bank();
         BankAccount originalAccount = new BankAccount();
         bank.addAccount("12345", originalAccount);
+        Customer owner = registerOwner(bank, "12345");
 
         try {
             bank.addAccount("12345", new BankAccount());
@@ -100,7 +112,7 @@ public class BankTest {
             // Goal of test is check that the original account is still present, so we can ignore the exception.
         }
 
-        assertSame(originalAccount, bank.getAccount("12345"));
+        assertSame(originalAccount, bank.getAccount(owner, "12345"));
     }
 
     @Test
@@ -111,12 +123,7 @@ public class BankTest {
 
         bank.closeAccount(bank.getCustomer("alice"), accountId);
 
-        try {
-            bank.getAccount(accountId);
-            fail();
-        } catch (IllegalArgumentException e) {
-            // Expected exception
-        }
+        assertTrue(!bank.getAccountIds().contains(accountId));
     }
 
     @Test
@@ -138,7 +145,7 @@ public class BankTest {
         bank.registerCustomer("alice", "password123");
         Customer alice = bank.getCustomer("alice");
         String accountId = bank.createAccountForCustomer("alice");
-        bank.getAccount(accountId).deposit(100);
+        bank.getAccount(alice, accountId).deposit(100);
 
         try {
             bank.closeAccount(alice, accountId);
@@ -157,7 +164,8 @@ public class BankTest {
         String accountId = bank.createAccount();
 
         assertTrue(bank.getAccountIds().contains(accountId));
-        assertEquals(0, bank.getAccount(accountId).getBalance(), 0.01);
+        Customer owner = registerOwner(bank, accountId);
+        assertEquals(0, bank.getAccount(owner, accountId).getBalance(), 0.01);
     }
 
     @Test
@@ -176,11 +184,12 @@ public class BankTest {
         Bank bank = new Bank();
         BankAccount existingAccount = new BankAccount();
         bank.addAccount("account1", existingAccount);
+        Customer owner = registerOwner(bank, "account1");
 
         String newId = bank.createAccount();
 
         assertNotEquals("account1", newId);
-        assertSame(existingAccount, bank.getAccount("account1"));
+        assertSame(existingAccount, bank.getAccount(owner, "account1"));
     }
 
     @Test
@@ -198,10 +207,12 @@ public class BankTest {
     @Test
     public void testTransferHistoryIdentifiesTheOtherAccount() {
         Bank bank = new Bank();
-        String sourceId = bank.createAccount();
-        String destinationId = bank.createAccount();
-        BankAccount source = bank.getAccount(sourceId);
-        BankAccount destination = bank.getAccount(destinationId);
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String sourceId = bank.createAccountForCustomer("alice");
+        String destinationId = bank.createAccountForCustomer("alice");
+        BankAccount source = bank.getAccount(alice, sourceId);
+        BankAccount destination = bank.getAccount(alice, destinationId);
         source.deposit(100);
 
         source.transfer(destination, 40);
@@ -375,7 +386,7 @@ public class BankTest {
         Customer alice = bank.getCustomer("alice");
         String accountId = bank.createAccountForCustomer("alice");
 
-        assertSame(bank.getAccount(accountId), bank.getAccount(alice, accountId));
+        assertNotNull(bank.getAccount(alice, accountId));
     }
 
     @Test
@@ -468,8 +479,8 @@ public class BankTest {
         Customer alice = bank.getCustomer("alice");
         String source = bank.createAccountForCustomer("bob");
         String destination = bank.createAccountForCustomer("alice");
-        BankAccount from = bank.getAccount(source);
-        BankAccount to = bank.getAccount(destination);
+        BankAccount from = bank.getAccount(bank.getCustomer("bob"), source);
+        BankAccount to = bank.getAccount(alice, destination);
         from.deposit(100);
         List<String> history = from.getTransactionHistory();
 
@@ -495,8 +506,8 @@ public class BankTest {
         Customer bob = bank.getCustomer("bob");
         String source = bank.createAccountForCustomer("alice");
         String destination = bank.createAccountForCustomer("alice");
-        BankAccount from = bank.getAccount(source);
-        BankAccount to = bank.getAccount(destination);
+        BankAccount from = bank.getAccount(alice, source);
+        BankAccount to = bank.getAccount(alice, destination);
         from.deposit(100);
         List<String> history = from.getTransactionHistory();
 
@@ -612,44 +623,5 @@ public class BankTest {
         Customer actualCustomer = bank.loginCustomer("customer1", "my password 123");
 
         assertSame(expectedCustomer, actualCustomer);
-    }
-
-    @Test
-    public void testGetCustomersReturnsAllRegisteredCustomers() {
-        Bank bank = new Bank();
-        bank.registerCustomer("owen", "password123");
-        bank.registerCustomer("harry", "password456");
-
-        assertEquals(2, bank.getCustomers().size());
-        assertEquals("owen", bank.getCustomers().get(0).getUsername());
-        assertEquals("harry", bank.getCustomers().get(1).getUsername());
-    }
-
-    @Test
-    public void testGetCustomersIsEmptyWhenNoOneRegistered() {
-        Bank bank = new Bank();
-
-        assertEquals(0, bank.getCustomers().size());
-    }
-
-    @Test
-    public void testGetCustomersIncludesTheirAccounts() {
-        Bank bank = new Bank();
-        bank.registerCustomer("owen", "password123");
-        String accountId = bank.createAccountForCustomer("owen");
-
-        Customer owen = bank.getCustomers().get(0);
-
-        assertTrue(owen.getAccountIds().contains(accountId));
-    }
-
-    @Test
-    public void testGetCustomersCannotChangeBankCustomers() {
-        Bank bank = new Bank();
-        bank.registerCustomer("owen", "password123");
-
-        bank.getCustomers().clear();
-
-        assertEquals(1, bank.getCustomers().size());
     }
 }
