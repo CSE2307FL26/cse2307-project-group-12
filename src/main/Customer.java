@@ -69,11 +69,15 @@ public class Customer {
             throw new IllegalArgumentException("Account ID cannot be empty.");
         }
 
-        if (accountIds.contains(accountId)) {
+        if (ownsAccount(accountId)) {
             throw new IllegalArgumentException("Customer already owns this account.");
         }
 
         accountIds.add(accountId);
+    }
+
+    boolean ownsAccount(String accountId) {
+        return accountIds.contains(accountId);
     }
 
     public void removeAccount(String accountId) {

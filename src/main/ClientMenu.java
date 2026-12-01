@@ -77,7 +77,7 @@ public class ClientMenu extends Menu {
     }
 
     public void displayOptions() {
-        System.out.println("Account: " + selectedAccountId);
+        System.out.println("Current selected account: " + selectedAccountId);
         System.out.println("1. Make a deposit");
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Close this account");
@@ -86,7 +86,8 @@ public class ClientMenu extends Menu {
         System.out.println("6. Check your balance");
         System.out.println("7. Open a new account");
         System.out.println("8. Choose another account");
-        System.out.println("9. Exit the app");
+        System.out.println("9. View my accounts");
+        System.out.println("10. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -113,16 +114,35 @@ public class ClientMenu extends Menu {
                 performCreateAccount();
                 break;
             case 8:
-                String accountId = selectAccountId(null);
+                String accountId = selectAccountId(loggedInCustomer.getAccountIds());
                 if (accountId != null) {
                     selectedAccountId = accountId;
                 }
                 break;
+            case 9:
+                performViewAccounts();
+                break;
         }
     }
 
+    public void performViewAccounts() {
+        if (loggedInCustomer == null) {
+            System.out.println("Please log in to view your accounts.");
+            return;
+        }
+
+        List<String> accountIds = loggedInCustomer.getAccountIds();
+        System.out.println("Accounts for " + loggedInCustomer.getUsername() + ":");
+        if (accountIds.isEmpty()) {
+            System.out.println("You do not have any bank accounts yet.");
+            return;
+        }
+
+        displayAccounts(accountIds, loggedInCustomer);
+    }
+
     public void performCheckBalance() {
-        BankAccount account = bank.getAccount(selectedAccountId);
+        BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
         System.out.printf("Current balance: %.2f%n", account.getBalance());
     }
 
@@ -135,7 +155,7 @@ public class ClientMenu extends Menu {
             depositAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.deposit(depositAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -152,7 +172,7 @@ public class ClientMenu extends Menu {
             withdrawAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.withdraw(withdrawAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -161,25 +181,77 @@ public class ClientMenu extends Menu {
     }
 
     public void performTransfer() {
-        String destinationId = selectAccountId(selectedAccountId);
-        if (destinationId == null) {
+        Customer recipient = selectTransferRecipient();
+        if (recipient == null) {
             return;
         }
-        if (!hasNumericAmount("transfer")) {
+        List<String> destinationIds = recipient.getAccountIds();
+        destinationIds.remove(selectedAccountId);
+        String destinationId = selectAccountId(destinationIds);
+        if (destinationId == null || !hasNumericAmount("transfer")) {
             return;
         }
         try {
-            BankAccount source = bank.getAccount(selectedAccountId);
-            source.transfer(bank.getAccount(destinationId), keyboardInput.nextDouble());
-            System.out.printf("Transfer successful! New balance: %.2f%n", source.getBalance());
+            double amount = keyboardInput.nextDouble();
+            double balance = bank.transferForCustomer(loggedInCustomer, selectedAccountId, recipient, destinationId, amount);
+            System.out.printf("Transfer successful! New balance: %.2f%n", balance);
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed: " + e.getMessage());
         }
     }
 
+    private Customer selectTransferRecipient() {
+        while (true) {
+            System.out.println("1. Between my accounts");
+            System.out.println("2. To another customer");
+            System.out.println("3. Cancel");
+            int choice = getUserSelection(3);
+            if (choice == 3) {
+                return null;
+            }
+            if (choice == 2) {
+                return selectOtherCustomer();
+            }
+            if (loggedInCustomer.getAccountIds().size() > 1) {
+                return loggedInCustomer;
+            }
+            System.out.println("You need another account to transfer to.");
+        }
+    }
+
+    private Customer selectOtherCustomer() {
+        List<Customer> recipients = bank.getCustomers();
+        recipients.remove(loggedInCustomer);
+        if (recipients.isEmpty()) {
+            System.out.println("There are no other registered customers.");
+            return null;
+        }
+        while (true) {
+            int choice = promptForRecipient(recipients);
+            if (choice == recipients.size() + 1) {
+                return null;
+            }
+            Customer recipient = recipients.get(choice - 1);
+            if (!recipient.getAccountIds().isEmpty()) {
+                return recipient;
+            }
+            System.out.println("This customer has no accounts.");
+        }
+    }
+
+    private int promptForRecipient(List<Customer> recipients) {
+        System.out.println("Select a recipient:");
+        for (int i = 0; i < recipients.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
+        }
+        int cancelOption = recipients.size() + 1;
+        System.out.println(cancelOption + ". Cancel");
+        return getUserSelection(cancelOption);
+    }
+
     public void performCloseAccount() {
         try {
-            bank.closeAccount(selectedAccountId);
+            bank.closeAccount(loggedInCustomer, selectedAccountId);
             selectedAccountId = null;
             System.out.println("Account closed successfully!");
         } catch (IllegalArgumentException e) {
@@ -189,7 +261,7 @@ public class ClientMenu extends Menu {
 
     public void performViewTransactionHistory() {
         try {
-            List<String> history = bank.getAccount(selectedAccountId).getTransactionHistory();
+            List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
             if (history.isEmpty()) {
                 System.out.println("No transactions yet for " + selectedAccountId + ".");
                 return;
@@ -205,7 +277,7 @@ public class ClientMenu extends Menu {
 
     public void performCreateAccount() {
         try {
-            String newAccountId = bank.createAccount();
+            String newAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
             System.out.println("New account created: " + newAccountId);
             System.out.println("Use \"Choose another account\" to switch to it.");
         } catch (IllegalArgumentException e) {
@@ -218,7 +290,7 @@ public class ClientMenu extends Menu {
         System.out.println("1. Open a new account");
         System.out.println("2. Exit the app");
         if (getUserSelection(2) == 1) {
-            return bank.createAccount();
+            return bank.createAccountForCustomer(loggedInCustomer.getUsername());
         }
         return null;
     }
@@ -253,22 +325,22 @@ public class ClientMenu extends Menu {
 
     private MenuResult runBankingMenu() {
         int selection = -1;
-        while (selection != 9) {
+        while (selection != 10) {
             if (selectedAccountId == null) {
-                if (bank.getAccountIds().isEmpty()) {
+                if (loggedInCustomer.getAccountIds().isEmpty()) {
                     selectedAccountId = openAccountOrExit();
                     if (selectedAccountId == null) {
                         return MenuResult.EXIT;
                     }
                 } else {
-                    selectedAccountId = selectAccountId(null);
+                    selectedAccountId = selectAccountId(loggedInCustomer.getAccountIds());
                     if (selectedAccountId == null) {
                         return MenuResult.BACK;
                     }
                 }
             }
             displayOptions();
-            selection = getUserSelection(9);
+            selection = getUserSelection(10);
             processInput(selection);
         }
         return MenuResult.EXIT;

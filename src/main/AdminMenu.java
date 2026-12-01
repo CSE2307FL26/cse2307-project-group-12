@@ -32,7 +32,7 @@ public class AdminMenu extends Menu {
     }
 
     private BankAccount selectAccount() {
-        String accountId = selectAccountId(null);
+        String accountId = selectAccountId(bank.getAccountIds());
         return accountId == null ? null : bank.getAccount(accountId);
     }
 
