@@ -138,11 +138,11 @@ public class ClientMenu extends Menu {
             return;
         }
 
-        displayAccounts(accountIds, true);
+        displayAccounts(accountIds, loggedInCustomer);
     }
 
     public void performCheckBalance() {
-        BankAccount account = bank.getAccount(selectedAccountId);
+        BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
         System.out.printf("Current balance: %.2f%n", account.getBalance());
     }
 
@@ -155,7 +155,7 @@ public class ClientMenu extends Menu {
             depositAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.deposit(depositAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -172,7 +172,7 @@ public class ClientMenu extends Menu {
             withdrawAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.withdraw(withdrawAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -181,31 +181,77 @@ public class ClientMenu extends Menu {
     }
 
     public void performTransfer() {
-        List<String> destinationIds = bank.getAccountIds();
+        Customer recipient = selectTransferRecipient();
+        if (recipient == null) {
+            return;
+        }
+        List<String> destinationIds = recipient.getAccountIds();
         destinationIds.remove(selectedAccountId);
-        if (destinationIds.isEmpty()) {
-            System.out.println("You need another account to transfer to.");
-            return;
-        }
         String destinationId = selectAccountId(destinationIds);
-        if (destinationId == null) {
-            return;
-        }
-        if (!hasNumericAmount("transfer")) {
+        if (destinationId == null || !hasNumericAmount("transfer")) {
             return;
         }
         try {
-            BankAccount source = bank.getAccount(selectedAccountId);
-            source.transfer(bank.getAccount(destinationId), keyboardInput.nextDouble());
-            System.out.printf("Transfer successful! New balance: %.2f%n", source.getBalance());
+            double amount = keyboardInput.nextDouble();
+            double balance = bank.transferForCustomer(loggedInCustomer, selectedAccountId, recipient, destinationId, amount);
+            System.out.printf("Transfer successful! New balance: %.2f%n", balance);
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed: " + e.getMessage());
         }
     }
 
+    private Customer selectTransferRecipient() {
+        while (true) {
+            System.out.println("1. Between my accounts");
+            System.out.println("2. To another customer");
+            System.out.println("3. Cancel");
+            int choice = getUserSelection(3);
+            if (choice == 3) {
+                return null;
+            }
+            if (choice == 2) {
+                return selectOtherCustomer();
+            }
+            if (loggedInCustomer.getAccountIds().size() > 1) {
+                return loggedInCustomer;
+            }
+            System.out.println("You need another account to transfer to.");
+        }
+    }
+
+    private Customer selectOtherCustomer() {
+        List<Customer> recipients = bank.getCustomers();
+        recipients.remove(loggedInCustomer);
+        if (recipients.isEmpty()) {
+            System.out.println("There are no other registered customers.");
+            return null;
+        }
+        while (true) {
+            int choice = promptForRecipient(recipients);
+            if (choice == recipients.size() + 1) {
+                return null;
+            }
+            Customer recipient = recipients.get(choice - 1);
+            if (!recipient.getAccountIds().isEmpty()) {
+                return recipient;
+            }
+            System.out.println("This customer has no accounts.");
+        }
+    }
+
+    private int promptForRecipient(List<Customer> recipients) {
+        System.out.println("Select a recipient:");
+        for (int i = 0; i < recipients.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
+        }
+        int cancelOption = recipients.size() + 1;
+        System.out.println(cancelOption + ". Cancel");
+        return getUserSelection(cancelOption);
+    }
+
     public void performCloseAccount() {
         try {
-            bank.closeAccount(selectedAccountId);
+            bank.closeAccount(loggedInCustomer, selectedAccountId);
             selectedAccountId = null;
             System.out.println("Account closed successfully!");
         } catch (IllegalArgumentException e) {
@@ -215,7 +261,7 @@ public class ClientMenu extends Menu {
 
     public void performViewTransactionHistory() {
         try {
-            List<String> history = bank.getAccount(selectedAccountId).getTransactionHistory();
+            List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
             if (history.isEmpty()) {
                 System.out.println("No transactions yet for " + selectedAccountId + ".");
                 return;

@@ -54,6 +54,7 @@ public class Bank {
         return accountId;
     }
 
+    // Keep public for the current admin menu. Revisit once callers use customer-specific lookup.
     public BankAccount getAccount(String accountId) {
         BankAccount account = bankAccounts.get(accountId);
 
@@ -64,22 +65,41 @@ public class Bank {
         return account;
     }
 
+    public BankAccount getAccount(Customer customer, String accountId) {
+        if (customer == null || customers.get(customer.getUsername()) != customer) {
+            throw new IllegalArgumentException("Customer not found.");
+        }
+        if (!customer.ownsAccount(accountId)) {
+            throw new IllegalArgumentException("This account does not belong to the customer.");
+        }
+
+        BankAccount account = bankAccounts.get(accountId);
+        if (account == null) {
+            throw new IllegalArgumentException("Account not found.");
+        }
+        return account;
+    }
+
     public List<String> getAccountIds() {
         return new ArrayList<>(bankAccounts.keySet());
     }
 
-    public void closeAccount(String accountId) {
-        BankAccount account = getAccount(accountId);
+    public double transferForCustomer(Customer sender, String sourceId, Customer recipient, String destinationId, double amount) {
+        BankAccount source = getAccount(sender, sourceId);
+        BankAccount destination = getAccount(recipient, destinationId);
+        source.transfer(destination, amount);
+        return source.getBalance();
+    }
+
+    public void closeAccount(Customer customer, String accountId) {
+        BankAccount account = getAccount(customer, accountId);
 
         if (account.getBalance() != 0) {
             throw new IllegalArgumentException("Account must have a zero balance to close.");
         }
 
         bankAccounts.remove(accountId);
-
-        for (Customer customer : customers.values()) {
-            customer.removeAccount(accountId);
-        }
+        customer.removeAccount(accountId);
     }
 
     public void registerCustomer(String username, String password) {
@@ -106,6 +126,11 @@ public class Bank {
         }
 
         return customer;
+    }
+
+    // Returns every registered customer, in the order they registered.
+    public List<Customer> getCustomers() {
+        return new ArrayList<>(customers.values());
     }
 
     public Customer getCustomer(String username) {
