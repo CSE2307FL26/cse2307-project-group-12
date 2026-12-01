@@ -84,6 +84,13 @@ public class Bank {
         return new ArrayList<>(bankAccounts.keySet());
     }
 
+    public double transferForCustomer(Customer sender, String sourceId, Customer recipient, String destinationId, double amount) {
+        BankAccount source = getAccount(sender, sourceId);
+        BankAccount destination = getAccount(recipient, destinationId);
+        source.transfer(destination, amount);
+        return source.getBalance();
+    }
+
     public void closeAccount(Customer customer, String accountId) {
         BankAccount account = getAccount(customer, accountId);
 
@@ -119,6 +126,11 @@ public class Bank {
         }
 
         return customer;
+    }
+
+    // Returns every registered customer, in the order they registered.
+    public List<Customer> getCustomers() {
+        return new ArrayList<>(customers.values());
     }
 
     public Customer getCustomer(String username) {

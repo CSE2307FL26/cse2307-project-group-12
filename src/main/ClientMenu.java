@@ -181,25 +181,68 @@ public class ClientMenu extends Menu {
     }
 
     public void performTransfer() {
-        List<String> destinationIds = bank.getAccountIds();
+        Customer recipient = loggedInCustomer;
+        List<String> destinationIds = loggedInCustomer.getAccountIds();
         destinationIds.remove(selectedAccountId);
-        if (destinationIds.isEmpty()) {
+
+        while (true) {
+            System.out.println("1. Between my accounts");
+            System.out.println("2. To another customer");
+            System.out.println("3. Cancel");
+            int choice = getUserSelection(3);
+            if (choice == 3) {
+                return;
+            }
+            if (choice == 2) {
+                recipient = selectTransferRecipient();
+                if (recipient == null) {
+                    return;
+                }
+                destinationIds = recipient.getAccountIds();
+                break;
+            }
+            if (!destinationIds.isEmpty()) {
+                break;
+            }
             System.out.println("You need another account to transfer to.");
-            return;
         }
+
         String destinationId = selectAccountId(destinationIds);
-        if (destinationId == null) {
-            return;
-        }
-        if (!hasNumericAmount("transfer")) {
+        if (destinationId == null || !hasNumericAmount("transfer")) {
             return;
         }
         try {
-            BankAccount source = bank.getAccount(selectedAccountId);
-            source.transfer(bank.getAccount(destinationId), keyboardInput.nextDouble());
-            System.out.printf("Transfer successful! New balance: %.2f%n", source.getBalance());
+            double amount = keyboardInput.nextDouble();
+            double balance = bank.transferForCustomer(loggedInCustomer, selectedAccountId, recipient, destinationId, amount);
+            System.out.printf("Transfer successful! New balance: %.2f%n", balance);
         } catch (IllegalArgumentException e) {
             System.out.println("Transfer failed: " + e.getMessage());
+        }
+    }
+
+    private Customer selectTransferRecipient() {
+        List<Customer> recipients = bank.getCustomers();
+        recipients.remove(loggedInCustomer);
+        if (recipients.isEmpty()) {
+            System.out.println("There are no other registered customers.");
+            return null;
+        }
+        while (true) {
+            System.out.println("Select a recipient:");
+            for (int i = 0; i < recipients.size(); i++) {
+                System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
+            }
+            int cancelOption = recipients.size() + 1;
+            System.out.println(cancelOption + ". Cancel");
+            int choice = getUserSelection(cancelOption);
+            if (choice == cancelOption) {
+                return null;
+            }
+            Customer recipient = recipients.get(choice - 1);
+            if (!recipient.getAccountIds().isEmpty()) {
+                return recipient;
+            }
+            System.out.println("This customer has no accounts.");
         }
     }
 

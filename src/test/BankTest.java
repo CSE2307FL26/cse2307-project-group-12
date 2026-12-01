@@ -1,6 +1,8 @@
 
 package test;
 
+import java.util.List;
+
 import main.BankAccount;
 import main.Bank;
 import main.Customer;
@@ -425,6 +427,91 @@ public class BankTest {
 
         assertTrue(bank.getAccountIds().contains(bobAccountId));
         assertTrue(bank.getCustomer("bob").getAccountIds().contains(bobAccountId));
+    }
+
+    @Test
+    public void testTransferBetweenOwnAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String source = bank.createAccountForCustomer("alice");
+        String destination = bank.createAccountForCustomer("alice");
+        bank.getAccount(alice, source).deposit(100);
+
+        bank.transferForCustomer(alice, source, alice, destination, 25);
+
+        assertEquals(75, bank.getAccount(alice, source).getBalance(), 0.01);
+        assertEquals(25, bank.getAccount(alice, destination).getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferToAnotherCustomer() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        Customer bob = bank.getCustomer("bob");
+        String source = bank.createAccountForCustomer("alice");
+        String destination = bank.createAccountForCustomer("bob");
+        bank.getAccount(alice, source).deposit(100);
+
+        bank.transferForCustomer(alice, source, bob, destination, 40);
+
+        assertEquals(60, bank.getAccount(alice, source).getBalance(), 0.01);
+        assertEquals(40, bank.getAccount(bob, destination).getBalance(), 0.01);
+    }
+
+    @Test
+    public void testTransferRejectsAnotherCustomersSource() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        String source = bank.createAccountForCustomer("bob");
+        String destination = bank.createAccountForCustomer("alice");
+        BankAccount from = bank.getAccount(source);
+        BankAccount to = bank.getAccount(destination);
+        from.deposit(100);
+        List<String> history = from.getTransactionHistory();
+
+        try {
+            bank.transferForCustomer(alice, source, alice, destination, 40);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+
+        assertEquals(100, from.getBalance(), 0.01);
+        assertEquals(0, to.getBalance(), 0.01);
+        assertEquals(history, from.getTransactionHistory());
+        assertTrue(to.getTransactionHistory().isEmpty());
+    }
+
+    @Test
+    public void testTransferRejectsAccountOutsideSelectedRecipient() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        Customer bob = bank.getCustomer("bob");
+        String source = bank.createAccountForCustomer("alice");
+        String destination = bank.createAccountForCustomer("alice");
+        BankAccount from = bank.getAccount(source);
+        BankAccount to = bank.getAccount(destination);
+        from.deposit(100);
+        List<String> history = from.getTransactionHistory();
+
+        try {
+            bank.transferForCustomer(alice, source, bob, destination, 40);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception.
+        }
+
+        assertEquals(100, from.getBalance(), 0.01);
+        assertEquals(0, to.getBalance(), 0.01);
+        assertEquals(history, from.getTransactionHistory());
+        assertTrue(to.getTransactionHistory().isEmpty());
     }
 
     @Test
