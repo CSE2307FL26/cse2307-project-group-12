@@ -108,6 +108,11 @@ public class Bank {
         return customer;
     }
 
+    // Returns every registered customer, in the order they registered.
+    public List<Customer> getCustomers() {
+        return new ArrayList<>(customers.values());
+    }
+
     public Customer getCustomer(String username) {
         Customer customer = customers.get(username);
 

@@ -1,4 +1,3 @@
-
 package test;
 
 import main.BankAccount;
@@ -463,5 +462,44 @@ public class BankTest {
         Customer actualCustomer = bank.loginCustomer("customer1", "my password 123");
 
         assertSame(expectedCustomer, actualCustomer);
+    }
+
+    @Test
+    public void testGetCustomersReturnsAllRegisteredCustomers() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+        bank.registerCustomer("harry", "password456");
+
+        assertEquals(2, bank.getCustomers().size());
+        assertEquals("owen", bank.getCustomers().get(0).getUsername());
+        assertEquals("harry", bank.getCustomers().get(1).getUsername());
+    }
+
+    @Test
+    public void testGetCustomersIsEmptyWhenNoOneRegistered() {
+        Bank bank = new Bank();
+
+        assertEquals(0, bank.getCustomers().size());
+    }
+
+    @Test
+    public void testGetCustomersIncludesTheirAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+        String accountId = bank.createAccountForCustomer("owen");
+
+        Customer owen = bank.getCustomers().get(0);
+
+        assertTrue(owen.getAccountIds().contains(accountId));
+    }
+
+    @Test
+    public void testGetCustomersCannotChangeBankCustomers() {
+        Bank bank = new Bank();
+        bank.registerCustomer("owen", "password123");
+
+        bank.getCustomers().clear();
+
+        assertEquals(1, bank.getCustomers().size());
     }
 }

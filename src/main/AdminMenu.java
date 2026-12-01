@@ -1,5 +1,6 @@
 package main;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class AdminMenu extends Menu {
@@ -11,8 +12,9 @@ public class AdminMenu extends Menu {
     public void displayOptions() {
         System.out.println("1. Collect a fee");
         System.out.println("2. Add an interest payment");
+        System.out.println("3. View all customers and their accounts");
 
-        System.out.println("3. Exit the app");
+        System.out.println("4. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -22,6 +24,9 @@ public class AdminMenu extends Menu {
                 break;
             case 2:
                 performInterestPayment();
+                break;
+            case 3:
+                performViewAllCustomers();
                 break;
         }
     }
@@ -65,12 +70,36 @@ public class AdminMenu extends Menu {
         }
     }
 
+    // Lists every registered customer along with each of their accounts and balances.
+    public void performViewAllCustomers() {
+        List<Customer> customers = bank.getCustomers();
+        if (customers.isEmpty()) {
+            System.out.println("There are no registered customers.");
+            return;
+        }
+
+        System.out.println("Registered customers:");
+        for (int i = 0; i < customers.size(); i++) {
+            Customer customer = customers.get(i);
+            System.out.println((i + 1) + ". " + customer.getUsername());
+
+            List<String> accountIds = customer.getAccountIds();
+            if (accountIds.isEmpty()) {
+                System.out.println("   (no accounts)");
+            }
+            for (String accountId : accountIds) {
+                double balance = bank.getAccount(accountId).getBalance();
+                System.out.printf("   - %s: %.2f%n", accountId, balance);
+            }
+        }
+    }
+
     @Override
     public MenuResult run() {
         int selection = -1;
-        while (selection != 3) {
+        while (selection != 4) {
             displayOptions();
-            selection = getUserSelection(3);
+            selection = getUserSelection(4);
             processInput(selection);
         }
         return MenuResult.EXIT;
