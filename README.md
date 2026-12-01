@@ -32,15 +32,15 @@ The following user stories were completed during Iteration 2:
 8. A bank administrator should be able to view all registered customers and their associated bank accounts.
 
 ## What user stories do you intend to complete next iteration?
-We want to extend functionality for our bank from one client and one administrator to being able to handle multiple clients. The user stories we thought would help us achieve this are:
+We want to extend functionality for our bank. The user stories we thought would help us achieve this are:
 
 1. A bank customer should be able to change their password while logged into their customer profile.
-2. A bank customer should be able to change their username, provided the new username is not already taken.
+2. A bank customer should be able to view the total number of bank accounts they own.
 3. A bank customer should be able to assign a custom nickname to any bank account they own.
-4. A bank customer should be able to view their total balance across all accounts associated with their customer profile.
-5. A bank customer should be able to filter their transaction history by transaction type (deposits, withdrawals, transfers, etc.).
-6. A bank customer should be able to view a specified number of their most recent transactions.
-7. A bank administrator should be able to freeze a customer's bank account to temporarily prevent deposits, withdrawals, and transfers.
+4. A bank customer should be able to view their combined balance across all their bank accounts.
+5. A bank customer should be able to view the number of transactions associated with a specific account.
+6. A bank customer should be able to view their most recent transaction for a specific account.
+7. A bank administrator should be able to freeze a customer's bank account to temporarily prevent transactions.
 8. A bank administrator should be able to unfreeze a previously frozen bank account to restore normal banking functionality.
 
 ## Is there anything that you implemented but doesn't currently work?
