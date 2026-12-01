@@ -181,32 +181,12 @@ public class ClientMenu extends Menu {
     }
 
     public void performTransfer() {
-        Customer recipient = loggedInCustomer;
-        List<String> destinationIds = loggedInCustomer.getAccountIds();
-        destinationIds.remove(selectedAccountId);
-
-        while (true) {
-            System.out.println("1. Between my accounts");
-            System.out.println("2. To another customer");
-            System.out.println("3. Cancel");
-            int choice = getUserSelection(3);
-            if (choice == 3) {
-                return;
-            }
-            if (choice == 2) {
-                recipient = selectTransferRecipient();
-                if (recipient == null) {
-                    return;
-                }
-                destinationIds = recipient.getAccountIds();
-                break;
-            }
-            if (!destinationIds.isEmpty()) {
-                break;
-            }
-            System.out.println("You need another account to transfer to.");
+        Customer recipient = selectTransferRecipient();
+        if (recipient == null) {
+            return;
         }
-
+        List<String> destinationIds = recipient.getAccountIds();
+        destinationIds.remove(selectedAccountId);
         String destinationId = selectAccountId(destinationIds);
         if (destinationId == null || !hasNumericAmount("transfer")) {
             return;
@@ -221,6 +201,25 @@ public class ClientMenu extends Menu {
     }
 
     private Customer selectTransferRecipient() {
+        while (true) {
+            System.out.println("1. Between my accounts");
+            System.out.println("2. To another customer");
+            System.out.println("3. Cancel");
+            int choice = getUserSelection(3);
+            if (choice == 3) {
+                return null;
+            }
+            if (choice == 2) {
+                return selectOtherCustomer();
+            }
+            if (loggedInCustomer.getAccountIds().size() > 1) {
+                return loggedInCustomer;
+            }
+            System.out.println("You need another account to transfer to.");
+        }
+    }
+
+    private Customer selectOtherCustomer() {
         List<Customer> recipients = bank.getCustomers();
         recipients.remove(loggedInCustomer);
         if (recipients.isEmpty()) {
@@ -228,14 +227,8 @@ public class ClientMenu extends Menu {
             return null;
         }
         while (true) {
-            System.out.println("Select a recipient:");
-            for (int i = 0; i < recipients.size(); i++) {
-                System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
-            }
-            int cancelOption = recipients.size() + 1;
-            System.out.println(cancelOption + ". Cancel");
-            int choice = getUserSelection(cancelOption);
-            if (choice == cancelOption) {
+            int choice = promptForRecipient(recipients);
+            if (choice == recipients.size() + 1) {
                 return null;
             }
             Customer recipient = recipients.get(choice - 1);
@@ -244,6 +237,16 @@ public class ClientMenu extends Menu {
             }
             System.out.println("This customer has no accounts.");
         }
+    }
+
+    private int promptForRecipient(List<Customer> recipients) {
+        System.out.println("Select a recipient:");
+        for (int i = 0; i < recipients.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
+        }
+        int cancelOption = recipients.size() + 1;
+        System.out.println(cancelOption + ". Cancel");
+        return getUserSelection(cancelOption);
     }
 
     public void performCloseAccount() {
