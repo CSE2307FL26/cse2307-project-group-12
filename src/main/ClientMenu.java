@@ -77,7 +77,7 @@ public class ClientMenu extends Menu {
     }
 
     public void displayOptions() {
-        System.out.println("Account: " + selectedAccountId);
+        System.out.println("Current selected account: " + selectedAccountId);
         System.out.println("1. Make a deposit");
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Close this account");
@@ -86,8 +86,8 @@ public class ClientMenu extends Menu {
         System.out.println("6. Check your balance");
         System.out.println("7. Open a new account");
         System.out.println("8. Choose another account");
-        System.out.println("9. Exit the app");
-        System.out.println("10. View my accounts");
+        System.out.println("9. View my accounts");
+        System.out.println("10. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -114,12 +114,12 @@ public class ClientMenu extends Menu {
                 performCreateAccount();
                 break;
             case 8:
-                String accountId = selectAccountId(null);
+                String accountId = selectAccountId(loggedInCustomer.getAccountIds());
                 if (accountId != null) {
                     selectedAccountId = accountId;
                 }
                 break;
-            case 10:
+            case 9:
                 performViewAccounts();
                 break;
         }
@@ -138,10 +138,7 @@ public class ClientMenu extends Menu {
             return;
         }
 
-        for (String accountId : accountIds) {
-            BankAccount account = bank.getAccount(accountId);
-            System.out.printf("%s - Balance: %.2f%n", accountId, account.getBalance());
-        }
+        displayAccounts(accountIds);
     }
 
     public void performCheckBalance() {
@@ -184,7 +181,13 @@ public class ClientMenu extends Menu {
     }
 
     public void performTransfer() {
-        String destinationId = selectAccountId(selectedAccountId);
+        List<String> destinationIds = bank.getAccountIds();
+        destinationIds.remove(selectedAccountId);
+        if (destinationIds.isEmpty()) {
+            System.out.println("You need another account to transfer to.");
+            return;
+        }
+        String destinationId = selectAccountId(destinationIds);
         if (destinationId == null) {
             return;
         }
@@ -276,15 +279,15 @@ public class ClientMenu extends Menu {
 
     private MenuResult runBankingMenu() {
         int selection = -1;
-        while (selection != 9) {
+        while (selection != 10) {
             if (selectedAccountId == null) {
-                if (bank.getAccountIds().isEmpty()) {
+                if (loggedInCustomer.getAccountIds().isEmpty()) {
                     selectedAccountId = openAccountOrExit();
                     if (selectedAccountId == null) {
                         return MenuResult.EXIT;
                     }
                 } else {
-                    selectedAccountId = selectAccountId(null);
+                    selectedAccountId = selectAccountId(loggedInCustomer.getAccountIds());
                     if (selectedAccountId == null) {
                         return MenuResult.BACK;
                     }
