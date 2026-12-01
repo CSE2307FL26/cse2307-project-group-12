@@ -138,11 +138,11 @@ public class ClientMenu extends Menu {
             return;
         }
 
-        displayAccounts(accountIds, true);
+        displayAccounts(accountIds, loggedInCustomer);
     }
 
     public void performCheckBalance() {
-        BankAccount account = bank.getAccount(selectedAccountId);
+        BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
         System.out.printf("Current balance: %.2f%n", account.getBalance());
     }
 
@@ -155,7 +155,7 @@ public class ClientMenu extends Menu {
             depositAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.deposit(depositAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -172,7 +172,7 @@ public class ClientMenu extends Menu {
             withdrawAmount = keyboardInput.nextDouble();
         }
         try {
-            BankAccount account = bank.getAccount(selectedAccountId);
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
             account.withdraw(withdrawAmount);
             System.out.printf("New balance: %.2f%n", account.getBalance());
         } catch (IllegalArgumentException e) {
@@ -205,7 +205,7 @@ public class ClientMenu extends Menu {
 
     public void performCloseAccount() {
         try {
-            bank.closeAccount(selectedAccountId);
+            bank.closeAccount(loggedInCustomer, selectedAccountId);
             selectedAccountId = null;
             System.out.println("Account closed successfully!");
         } catch (IllegalArgumentException e) {
@@ -215,7 +215,7 @@ public class ClientMenu extends Menu {
 
     public void performViewTransactionHistory() {
         try {
-            List<String> history = bank.getAccount(selectedAccountId).getTransactionHistory();
+            List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
             if (history.isEmpty()) {
                 System.out.println("No transactions yet for " + selectedAccountId + ".");
                 return;

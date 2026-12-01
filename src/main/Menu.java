@@ -48,11 +48,11 @@ public abstract class Menu {
         return false;
     }
 
-    protected void displayAccounts(List<String> accountIds, boolean showBalances) {
+    protected void displayAccounts(List<String> accountIds, Customer balanceOwner) {
         for (int i = 0; i < accountIds.size(); i++) {
             String accountId = accountIds.get(i);
-            if (showBalances) {
-                BankAccount account = bank.getAccount(accountId);
+            if (balanceOwner != null) {
+                BankAccount account = bank.getAccount(balanceOwner, accountId);
                 System.out.printf("%d. %s - Balance: %.2f%n", i + 1, accountId, account.getBalance());
             } else {
                 System.out.printf("%d. %s%n", i + 1, accountId);
@@ -67,7 +67,7 @@ public abstract class Menu {
         }
 
         System.out.println("Select an account:");
-        displayAccounts(accountIds, false);
+        displayAccounts(accountIds, null);
         int cancelOption = accountIds.size() + 1;
         System.out.println(cancelOption + ". Cancel");
         int choice = getUserSelection(cancelOption);
