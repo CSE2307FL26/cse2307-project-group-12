@@ -227,26 +227,15 @@ public class ClientMenu extends Menu {
             return null;
         }
         while (true) {
-            int choice = promptForRecipient(recipients);
-            if (choice == recipients.size() + 1) {
+            Customer recipient = selectCustomer(recipients, "Select a recipient:");
+            if (recipient == null) {
                 return null;
             }
-            Customer recipient = recipients.get(choice - 1);
             if (!recipient.getAccountIds().isEmpty()) {
                 return recipient;
             }
             System.out.println("This customer has no accounts.");
         }
-    }
-
-    private int promptForRecipient(List<Customer> recipients) {
-        System.out.println("Select a recipient:");
-        for (int i = 0; i < recipients.size(); i++) {
-            System.out.printf("%d. %s%n", i + 1, recipients.get(i).getUsername());
-        }
-        int cancelOption = recipients.size() + 1;
-        System.out.println(cancelOption + ". Cancel");
-        return getUserSelection(cancelOption);
     }
 
     public void performCloseAccount() {

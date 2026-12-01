@@ -1,5 +1,6 @@
 package main;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class AdminMenu extends Menu {
@@ -11,8 +12,9 @@ public class AdminMenu extends Menu {
     public void displayOptions() {
         System.out.println("1. Collect a fee");
         System.out.println("2. Add an interest payment");
+        System.out.println("3. View all customers and their accounts");
 
-        System.out.println("3. Exit the app");
+        System.out.println("4. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -23,12 +25,24 @@ public class AdminMenu extends Menu {
             case 2:
                 performInterestPayment();
                 break;
+            case 3:
+                performViewAllCustomers();
+                break;
         }
     }
 
     private BankAccount selectAccount() {
-        String accountId = selectAccountId(bank.getAccountIds());
-        return accountId == null ? null : bank.getAccount(accountId);
+        List<Customer> customers = bank.getCustomers();
+        if (customers.isEmpty()) {
+            System.out.println("There are no registered customers.");
+            return null;
+        }
+        Customer customer = selectCustomer(customers, "Select a customer:");
+        if (customer == null) {
+            return null;
+        }
+        String accountId = selectAccountId(customer.getAccountIds());
+        return accountId == null ? null : bank.getAccount(customer, accountId);
     }
 
     public void performChargeFee() {
@@ -65,12 +79,31 @@ public class AdminMenu extends Menu {
         }
     }
 
+    private void performViewAllCustomers() {
+        List<Customer> customers = bank.getCustomers();
+        if (customers.isEmpty()) {
+            System.out.println("There are no registered customers.");
+            return;
+        }
+
+        System.out.println("Registered customers:");
+        for (Customer customer : customers) {
+            System.out.println(customer.getUsername());
+            List<String> accountIds = customer.getAccountIds();
+            if (accountIds.isEmpty()) {
+                System.out.println("   (no accounts)");
+            } else {
+                displayAccounts(accountIds, customer);
+            }
+        }
+    }
+
     @Override
     public MenuResult run() {
         int selection = -1;
-        while (selection != 3) {
+        while (selection != 4) {
             displayOptions();
-            selection = getUserSelection(3);
+            selection = getUserSelection(4);
             processInput(selection);
         }
         return MenuResult.EXIT;

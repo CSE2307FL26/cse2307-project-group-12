@@ -60,6 +60,17 @@ public abstract class Menu {
         }
     }
 
+    protected Customer selectCustomer(List<Customer> customers, String prompt) {
+        System.out.println(prompt);
+        for (int i = 0; i < customers.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, customers.get(i).getUsername());
+        }
+        int cancelOption = customers.size() + 1;
+        System.out.println(cancelOption + ". Cancel");
+        int choice = getUserSelection(cancelOption);
+        return choice == cancelOption ? null : customers.get(choice - 1);
+    }
+
     protected String selectAccountId(List<String> accountIds) {
         if (accountIds.isEmpty()) {
             System.out.println("There are no accounts available.");
