@@ -8,7 +8,6 @@ public class MainMenu {
 
     public MainMenu() {
         bank = new Bank();
-        bank.createAccount();
         keyboardInput = new Scanner(System.in);
     }
 

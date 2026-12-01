@@ -48,24 +48,26 @@ public abstract class Menu {
         return false;
     }
 
-    protected String selectAccountId(String excludedAccountId) {
-        List<String> accountIds = bank.getAccountIds();
-        String prompt = "Select an account:";
-        String emptyMessage = "There are no accounts available.";
-        if (excludedAccountId != null) {
-            accountIds.remove(excludedAccountId);
-            prompt = "Select the account to transfer to:";
-            emptyMessage = "You need another account to transfer to.";
+    protected void displayAccounts(List<String> accountIds, boolean showBalances) {
+        for (int i = 0; i < accountIds.size(); i++) {
+            String accountId = accountIds.get(i);
+            if (showBalances) {
+                BankAccount account = bank.getAccount(accountId);
+                System.out.printf("%d. %s - Balance: %.2f%n", i + 1, accountId, account.getBalance());
+            } else {
+                System.out.printf("%d. %s%n", i + 1, accountId);
+            }
         }
+    }
+
+    protected String selectAccountId(List<String> accountIds) {
         if (accountIds.isEmpty()) {
-            System.out.println(emptyMessage);
+            System.out.println("There are no accounts available.");
             return null;
         }
 
-        System.out.println(prompt);
-        for (int i = 0; i < accountIds.size(); i++) {
-            System.out.println((i + 1) + ". " + accountIds.get(i));
-        }
+        System.out.println("Select an account:");
+        displayAccounts(accountIds, false);
         int cancelOption = accountIds.size() + 1;
         System.out.println(cancelOption + ". Cancel");
         int choice = getUserSelection(cancelOption);
