@@ -138,7 +138,7 @@ public class ClientMenu extends Menu {
             return;
         }
 
-        displayAccounts(accountIds);
+        displayAccounts(accountIds, false);
     }
 
     public void performCheckBalance() {
