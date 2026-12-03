@@ -6,6 +6,7 @@ import main.Customer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
 
@@ -65,5 +66,57 @@ public class CustomerTest {
         customer.removeAccount("account1");
 
         assertEquals(1, customer.getAccountIds().size());
+    }
+
+    @Test
+    public void testChangePassword() {
+        Customer customer = new Customer("owen", "oldPassword");
+
+        customer.changePassword("oldPassword", "newPassword");
+
+        assertTrue(customer.checkPassword("newPassword"));
+        assertFalse(customer.checkPassword("oldPassword"));
+    }
+
+    @Test
+    public void testChangePasswordWrongCurrentPassword() {
+        Customer customer = new Customer("owen", "oldPassword");
+
+        try {
+            customer.changePassword("wrongPassword", "newPassword");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertTrue(customer.checkPassword("oldPassword"));
+    }
+
+    @Test
+    public void testChangePasswordEmptyNewPassword() {
+        Customer customer = new Customer("owen", "oldPassword");
+
+        try {
+            customer.changePassword("oldPassword", "");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertTrue(customer.checkPassword("oldPassword"));
+    }
+
+    @Test
+    public void testChangePasswordSamePassword() {
+        Customer customer = new Customer("owen", "oldPassword");
+
+        try {
+            customer.changePassword("oldPassword", "oldPassword");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertTrue(customer.checkPassword("oldPassword"));
     }
 }

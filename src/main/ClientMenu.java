@@ -50,12 +50,16 @@ public class ClientMenu extends Menu {
         System.out.println("Registration successful!");
     }
 
-    private String readPassword() {
-        System.out.print("Enter a password: ");
+    private String readPassword(String prompt) {
+        System.out.print(prompt);
         if (System.console() != null && System.console().isTerminal()) {
             return new String(System.console().readPassword());
         }
         return keyboardInput.nextLine();
+    }
+
+    private String readPassword() {
+        return readPassword("Enter a password: ");
     }
 
     public boolean performLogin() {
@@ -66,6 +70,7 @@ public class ClientMenu extends Menu {
         if (username.isEmpty()) {
             return false;
         }
+
         String password = readPassword();
 
         try {
@@ -74,6 +79,7 @@ public class ClientMenu extends Menu {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+
         return loggedInCustomer != null;
     }
 
@@ -89,8 +95,9 @@ public class ClientMenu extends Menu {
         System.out.println("8. Choose another account");
         System.out.println("9. View my accounts");
         System.out.println("10. Log out");
-        System.out.println("11. View total number of accounts");
-        System.out.println("12. Exit the app");
+        System.out.println("11. Change password");
+        System.out.println("12. View total number of accounts");
+        System.out.println("13. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -126,8 +133,30 @@ public class ClientMenu extends Menu {
                 performViewAccounts();
                 break;
             case 11:
+                performChangePassword();
+                break;
+            case 12:
                 performViewAccountCount();
                 break;
+        }
+    }
+
+    public void performChangePassword() {
+        if (loggedInCustomer == null) {
+            System.out.println("Please log in first.");
+            return;
+        }
+
+        keyboardInput.nextLine();
+
+        String currentPassword = readPassword("Enter your current password: ");
+        String newPassword = readPassword("Enter your new password: ");
+
+        try {
+            loggedInCustomer.changePassword(currentPassword, newPassword);
+            System.out.println("Password changed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Password change failed: " + e.getMessage());
         }
     }
 
@@ -294,14 +323,17 @@ public class ClientMenu extends Menu {
         System.out.println("There are no accounts available.");
         System.out.println("1. Open a new account");
         System.out.println("2. Log out");
-        System.out.println("3. View total number of accounts");
-        System.out.println("4. Exit the app");
+        System.out.println("3. Change password");
+        System.out.println("4. View total number of accounts");
+        System.out.println("5. Exit the app");
 
-        int choice = getUserSelection(4);
+        int choice = getUserSelection(5);
 
         if (choice == 1) {
             selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
         } else if (choice == 3) {
+            performChangePassword();
+        } else if (choice == 4) {
             performViewAccountCount();
         }
 
@@ -345,11 +377,11 @@ public class ClientMenu extends Menu {
                 if (loggedInCustomer.getAccountIds().isEmpty()) {
                     int choice = handleNoAccountMenu();
 
-                    if (choice == 4) {
+                    if (choice == 5) {
                         return MenuResult.EXIT;
                     }
 
-                    if (choice == 3) {
+                    if (choice == 3 || choice == 4) {
                         continue;
                     }
                 } else {
@@ -360,11 +392,11 @@ public class ClientMenu extends Menu {
                 }
             }
             displayOptions();
-            int selection = getUserSelection(12);
+            int selection = getUserSelection(13);
             if (selection == 10) {
                 return MenuResult.BACK;
             }
-            if (selection == 12) {
+            if (selection == 13) {
                 return MenuResult.EXIT;
             }
             processInput(selection);
