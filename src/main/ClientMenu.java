@@ -49,12 +49,16 @@ public class ClientMenu extends Menu {
         System.out.println("Registration successful!");
     }
 
-    private String readPassword() {
-        System.out.print("Enter a password: ");
+    private String readPassword(String prompt) {
+        System.out.print(prompt);
         if (System.console() != null && System.console().isTerminal()) {
             return new String(System.console().readPassword());
         }
         return keyboardInput.nextLine();
+    }
+
+    private String readPassword() {
+        return readPassword("Enter a password: ");
     }
 
     public boolean performLogin() {
@@ -65,6 +69,7 @@ public class ClientMenu extends Menu {
         if (username.isEmpty()) {
             return false;
         }
+
         String password = readPassword();
 
         try {
@@ -73,6 +78,7 @@ public class ClientMenu extends Menu {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+
         return loggedInCustomer != null;
     }
 
@@ -89,6 +95,7 @@ public class ClientMenu extends Menu {
         System.out.println("9. View my accounts");
         System.out.println("10. Log out");
         System.out.println("11. Exit the app");
+        System.out.println("12. Change password");
     }
 
     public void processInput(int selection) {
@@ -123,6 +130,28 @@ public class ClientMenu extends Menu {
             case 9:
                 performViewAccounts();
                 break;
+            case 12:
+                performChangePassword();
+                break;
+        }
+    }
+
+    public void performChangePassword() {
+        if (loggedInCustomer == null) {
+            System.out.println("Please log in first.");
+            return;
+        }
+
+        keyboardInput.nextLine();
+
+        String currentPassword = readPassword("Enter your current password: ");
+        String newPassword = readPassword("Enter your new password: ");
+
+        try {
+            loggedInCustomer.changePassword(currentPassword, newPassword);
+            System.out.println("Password changed successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Password change failed: " + e.getMessage());
         }
     }
 
@@ -280,10 +309,16 @@ public class ClientMenu extends Menu {
         System.out.println("1. Open a new account");
         System.out.println("2. Log out");
         System.out.println("3. Exit the app");
-        int choice = getUserSelection(3);
+        System.out.println("4. Change password");
+
+        int choice = getUserSelection(4);
+
         if (choice == 1) {
             selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
+        } else if (choice == 4) {
+            performChangePassword();
         }
+
         return choice;
     }
 
@@ -322,8 +357,14 @@ public class ClientMenu extends Menu {
         while (true) {
             if (selectedAccountId == null) {
                 if (loggedInCustomer.getAccountIds().isEmpty()) {
-                    if (handleNoAccountMenu() == 3) {
+                    int choice = handleNoAccountMenu();
+
+                    if (choice == 3) {
                         return MenuResult.EXIT;
+                    }
+
+                    if (choice == 4) {
+                        continue;
                     }
                 } else {
                     selectedAccountId = selectAccountId(loggedInCustomer.getAccountIds());
@@ -333,7 +374,7 @@ public class ClientMenu extends Menu {
                 }
             }
             displayOptions();
-            int selection = getUserSelection(11);
+            int selection = getUserSelection(12);
             if (selection == 10) {
                 return MenuResult.BACK;
             }
