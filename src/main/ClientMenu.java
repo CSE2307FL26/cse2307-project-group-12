@@ -1,3 +1,4 @@
+
 package main;
 
 import java.util.List;
@@ -94,8 +95,9 @@ public class ClientMenu extends Menu {
         System.out.println("8. Choose another account");
         System.out.println("9. View my accounts");
         System.out.println("10. Log out");
-        System.out.println("11. Exit the app");
-        System.out.println("12. Change password");
+        System.out.println("11. Change password");
+        System.out.println("12. View total number of accounts");
+        System.out.println("13. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -130,8 +132,11 @@ public class ClientMenu extends Menu {
             case 9:
                 performViewAccounts();
                 break;
-            case 12:
+            case 11:
                 performChangePassword();
+                break;
+            case 12:
+                performViewAccountCount();
                 break;
         }
     }
@@ -169,6 +174,16 @@ public class ClientMenu extends Menu {
         }
 
         displayAccounts(accountIds, loggedInCustomer);
+    }
+
+    public void performViewAccountCount() {
+        if (loggedInCustomer == null) {
+            System.out.println("Please log in first.");
+            return;
+        }
+
+        int count = loggedInCustomer.getAccountIds().size();
+        System.out.println("Total number of bank accounts: " + count);
     }
 
     public void performCheckBalance() {
@@ -308,15 +323,18 @@ public class ClientMenu extends Menu {
         System.out.println("There are no accounts available.");
         System.out.println("1. Open a new account");
         System.out.println("2. Log out");
-        System.out.println("3. Exit the app");
-        System.out.println("4. Change password");
+        System.out.println("3. Change password");
+        System.out.println("4. View total number of accounts");
+        System.out.println("5. Exit the app");
 
-        int choice = getUserSelection(4);
+        int choice = getUserSelection(5);
 
         if (choice == 1) {
             selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
-        } else if (choice == 4) {
+        } else if (choice == 3) {
             performChangePassword();
+        } else if (choice == 4) {
+            performViewAccountCount();
         }
 
         return choice;
@@ -359,11 +377,11 @@ public class ClientMenu extends Menu {
                 if (loggedInCustomer.getAccountIds().isEmpty()) {
                     int choice = handleNoAccountMenu();
 
-                    if (choice == 3) {
+                    if (choice == 5) {
                         return MenuResult.EXIT;
                     }
 
-                    if (choice == 4) {
+                    if (choice == 3 || choice == 4) {
                         continue;
                     }
                 } else {
@@ -374,11 +392,11 @@ public class ClientMenu extends Menu {
                 }
             }
             displayOptions();
-            int selection = getUserSelection(12);
+            int selection = getUserSelection(13);
             if (selection == 10) {
                 return MenuResult.BACK;
             }
-            if (selection == 11) {
+            if (selection == 13) {
                 return MenuResult.EXIT;
             }
             processInput(selection);

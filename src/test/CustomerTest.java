@@ -41,6 +41,34 @@ public class CustomerTest {
     }
 
     @Test
+    public void testCustomerWithZeroAccounts() {
+        Customer customer = new Customer("owen", "password123");
+
+        assertEquals(0, customer.getAccountIds().size());
+    }
+
+    @Test
+    public void testCustomerWithTwoAccounts() {
+        Customer customer = new Customer("owen", "password123");
+
+        customer.addAccount("account1");
+        customer.addAccount("account2");
+
+        assertEquals(2, customer.getAccountIds().size());
+    }
+
+    @Test
+    public void testAccountCountAfterRemovingAccount() {
+        Customer customer = new Customer("owen", "password123");
+
+        customer.addAccount("account1");
+        customer.addAccount("account2");
+        customer.removeAccount("account1");
+
+        assertEquals(1, customer.getAccountIds().size());
+    }
+
+    @Test
     public void testChangePassword() {
         Customer customer = new Customer("owen", "oldPassword");
 
