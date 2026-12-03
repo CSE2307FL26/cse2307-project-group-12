@@ -44,6 +44,22 @@ public class Customer {
         return MessageDigest.isEqual(passwordHash, enteredHash);
     }
 
+    public void changePassword(String currentPassword, String newPassword) {
+        if (!checkPassword(currentPassword)) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
+
+        if (newPassword == null || newPassword.isEmpty()) {
+            throw new IllegalArgumentException("New password cannot be empty.");
+        }
+
+        if (checkPassword(newPassword)) {
+            throw new IllegalArgumentException("New password must be different.");
+        }
+
+        this.passwordHash = hashPassword(newPassword);
+    }
+
     private byte[] hashPassword(String password) {
         char[] characters = password.toCharArray();
 
