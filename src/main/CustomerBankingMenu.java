@@ -146,6 +146,16 @@ public abstract class CustomerBankingMenu extends Menu {
         }
     }
 
+    public void performViewTransactionCount() {
+        try {
+            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
+            int count = account.getTransactionHistory().size();
+            System.out.println("Total number of transactions for " + selectedAccountId + ": " + count);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Could not load transaction count: " + e.getMessage());
+        }
+    }
+
     public void performViewTransactionHistory() {
         try {
             List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
