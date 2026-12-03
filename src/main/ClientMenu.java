@@ -1,3 +1,4 @@
+
 package main;
 
 import java.util.List;
@@ -88,8 +89,8 @@ public class ClientMenu extends Menu {
         System.out.println("8. Choose another account");
         System.out.println("9. View my accounts");
         System.out.println("10. Log out");
-        System.out.println("11. Exit the app");
-        System.out.println("12. View total number of accounts");
+        System.out.println("11. View total number of accounts");
+        System.out.println("12. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -124,7 +125,7 @@ public class ClientMenu extends Menu {
             case 9:
                 performViewAccounts();
                 break;
-            case 12:
+            case 11:
                 performViewAccountCount();
                 break;
         }
@@ -293,14 +294,14 @@ public class ClientMenu extends Menu {
         System.out.println("There are no accounts available.");
         System.out.println("1. Open a new account");
         System.out.println("2. Log out");
-        System.out.println("3. Exit the app");
-        System.out.println("4. View total number of accounts");
+        System.out.println("3. View total number of accounts");
+        System.out.println("4. Exit the app");
 
         int choice = getUserSelection(4);
 
         if (choice == 1) {
             selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
-        } else if (choice == 4) {
+        } else if (choice == 3) {
             performViewAccountCount();
         }
 
@@ -344,14 +345,13 @@ public class ClientMenu extends Menu {
                 if (loggedInCustomer.getAccountIds().isEmpty()) {
                     int choice = handleNoAccountMenu();
 
-                    if (choice == 3) {
+                    if (choice == 4) {
                         return MenuResult.EXIT;
                     }
 
-                    if (choice == 4) {
+                    if (choice == 3) {
                         continue;
                     }
-
                 } else {
                     selectedAccountId = selectAccountId(loggedInCustomer.getAccountIds());
                 }
@@ -364,7 +364,7 @@ public class ClientMenu extends Menu {
             if (selection == 10) {
                 return MenuResult.BACK;
             }
-            if (selection == 11) {
+            if (selection == 12) {
                 return MenuResult.EXIT;
             }
             processInput(selection);
