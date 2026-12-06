@@ -146,32 +146,6 @@ public abstract class CustomerBankingMenu extends Menu {
         }
     }
 
-    public void performViewTransactionCount() {
-        try {
-            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
-            int count = account.getTransactionHistory().size();
-            System.out.println("Total number of transactions for " + selectedAccountId + ": " + count);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Could not load transaction count: " + e.getMessage());
-        }
-    }
-
-    public void performViewTransactionHistory() {
-        try {
-            List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
-            if (history.isEmpty()) {
-                System.out.println("No transactions yet for " + selectedAccountId + ".");
-                return;
-            }
-            System.out.println("Transaction history for " + selectedAccountId + ":");
-            for (int i = 0; i < history.size(); i++) {
-                System.out.println((i + 1) + ". " + history.get(i));
-            }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Could not load transaction history: " + e.getMessage());
-        }
-    }
-
     public void performCreateAccount() {
         try {
             String newAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
