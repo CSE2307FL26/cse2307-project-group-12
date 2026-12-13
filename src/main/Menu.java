@@ -53,7 +53,8 @@ public abstract class Menu {
             String accountId = accountIds.get(i);
             if (balanceOwner != null) {
                 BankAccount account = bank.getAccount(balanceOwner, accountId);
-                System.out.printf("%d. %s - Balance: %.2f%n", i + 1, accountId, account.getBalance());
+                                String status = account.isFrozen() ? " [FROZEN]" : "";
+                System.out.printf("%d. %s - Balance: %.2f%s%n", i + 1, accountId, account.getBalance(), status);
             } else {
                 System.out.printf("%d. %s%n", i + 1, accountId);
             }
