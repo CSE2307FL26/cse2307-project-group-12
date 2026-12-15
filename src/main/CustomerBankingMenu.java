@@ -27,6 +27,7 @@ public abstract class CustomerBankingMenu extends Menu {
         }
 
         displayAccounts(accountIds, loggedInCustomer);
+        System.out.printf("Combined balance: %.2f%n", bank.getCombinedBalance(loggedInCustomer));
     }
 
     public void performViewAccountCount() {
