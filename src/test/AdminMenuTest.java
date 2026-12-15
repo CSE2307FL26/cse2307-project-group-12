@@ -10,14 +10,28 @@ import main.Bank;
 import main.BankAccount;
 import main.ClientMenu;
 import main.Customer;
+import main.Menu;
 import org.junit.jupiter.api.Test;
 
 public class AdminMenuTest {
 
-    // Admin menu options: 4 = freeze, 5 = unfreeze, 6 = exit
+    // Admin menu options: 4 = freeze, 5 = unfreeze, 6 = back, 7 = exit
     private static final String FREEZE = "4\n";
     private static final String UNFREEZE = "5\n";
-    private static final String EXIT = "6\n";
+    private static final String BACK = "6\n";
+    private static final String EXIT = "7\n";
+
+    @Test
+    public void testAdminCanReturnToMainMenu() {
+        AdminMenu menu = new AdminMenu(new Bank(), new Scanner(BACK));
+        assertEquals(Menu.MenuResult.BACK, menu.run());
+    }
+
+    @Test
+    public void testAdminCanExitApp() {
+        AdminMenu menu = new AdminMenu(new Bank(), new Scanner(EXIT));
+        assertEquals(Menu.MenuResult.EXIT, menu.run());
+    }
 
     @Test
     public void testAdminCanFreezeCustomerAccount() {
@@ -82,8 +96,8 @@ public class AdminMenuTest {
         BankAccount account = bank.getAccount(bank.getCustomer("alice"), accountId);
         account.freeze();
 
-        // Log in -> select account 1 -> deposit 25 -> exit the app
-        new ClientMenu(bank, new Scanner("2\nalice\npassword1\n1\n1\n25\n14\n")).run();
+        // Log in -> select account 1 -> deposit 25 -> log out -> exit the app
+        new ClientMenu(bank, new Scanner("2\nalice\npassword1\n1\n1\n25\n10\n4\n")).run();
 
         assertEquals(0, account.getBalance(), 0.01);
     }
@@ -96,7 +110,7 @@ public class AdminMenuTest {
         BankAccount account = bank.getAccount(bank.getCustomer("alice"), accountId);
 
         new AdminMenu(bank, new Scanner(FREEZE + "1\n1\n" + UNFREEZE + "1\n1\n" + EXIT)).run();
-        new ClientMenu(bank, new Scanner("2\nalice\npassword1\n1\n1\n25\n14\n")).run();
+        new ClientMenu(bank, new Scanner("2\nalice\npassword1\n1\n1\n25\n10\n4\n")).run();
 
         assertEquals(25, account.getBalance(), 0.01);
     }

@@ -15,7 +15,8 @@ public class AdminMenu extends Menu {
         System.out.println("3. View all customers and their accounts");
         System.out.println("4. Freeze a customer's account");
         System.out.println("5. Unfreeze a customer's account");
-        System.out.println("6. Exit the app");
+        System.out.println("6. Back");
+        System.out.println("7. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -133,12 +134,16 @@ public class AdminMenu extends Menu {
 
     @Override
     public MenuResult run() {
-        int selection = -1;
-        while (selection != 6) {
+        while (true) {
             displayOptions();
-            selection = getUserSelection(6);
+            int selection = getUserSelection(7);
+            if (selection == 6) {
+                return MenuResult.BACK;
+            }
+            if (selection == 7) {
+                return MenuResult.EXIT;
+            }
             processInput(selection);
         }
-        return MenuResult.EXIT;
     }
 }
