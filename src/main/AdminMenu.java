@@ -13,8 +13,10 @@ public class AdminMenu extends Menu {
         System.out.println("1. Collect a fee");
         System.out.println("2. Add an interest payment");
         System.out.println("3. View all customers and their accounts");
-
-        System.out.println("4. Exit the app");
+        System.out.println("4. Freeze a customer's account");
+        System.out.println("5. Unfreeze a customer's account");
+        System.out.println("6. Back");
+        System.out.println("7. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -27,6 +29,12 @@ public class AdminMenu extends Menu {
                 break;
             case 3:
                 performViewAllCustomers();
+                break;
+            case 4:
+                performFreezeAccount();
+                break;
+            case 5:
+                performUnfreezeAccount();
                 break;
         }
     }
@@ -79,6 +87,32 @@ public class AdminMenu extends Menu {
         }
     }
 
+    public void performFreezeAccount() {
+        BankAccount account = selectAccount();
+        if (account == null) {
+            return;
+        }
+        try {
+            account.freeze();
+            System.out.println("Account frozen. Deposits, withdrawals, and transfers are now blocked.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void performUnfreezeAccount() {
+        BankAccount account = selectAccount();
+        if (account == null) {
+            return;
+        }
+        try {
+            account.unfreeze();
+            System.out.println("Account unfrozen. Normal banking is restored.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     private void performViewAllCustomers() {
         List<Customer> customers = bank.getCustomers();
         if (customers.isEmpty()) {
@@ -100,12 +134,16 @@ public class AdminMenu extends Menu {
 
     @Override
     public MenuResult run() {
-        int selection = -1;
-        while (selection != 4) {
+        while (true) {
             displayOptions();
-            selection = getUserSelection(4);
+            int selection = getUserSelection(7);
+            if (selection == 6) {
+                return MenuResult.BACK;
+            }
+            if (selection == 7) {
+                return MenuResult.EXIT;
+            }
             processInput(selection);
         }
-        return MenuResult.EXIT;
     }
 }
