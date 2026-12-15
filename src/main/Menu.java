@@ -48,14 +48,18 @@ public abstract class Menu {
         return false;
     }
 
+    protected String accountLabel(String accountId) {
+        return accountId;
+    }
+
     protected void displayAccounts(List<String> accountIds, Customer balanceOwner) {
         for (int i = 0; i < accountIds.size(); i++) {
             String accountId = accountIds.get(i);
             if (balanceOwner != null) {
                 BankAccount account = bank.getAccount(balanceOwner, accountId);
-                System.out.printf("%d. %s - Balance: %.2f%n", i + 1, accountId, account.getBalance());
+                System.out.printf("%d. %s - Balance: %.2f%n", i + 1, accountLabel(accountId), account.getBalance());
             } else {
-                System.out.printf("%d. %s%n", i + 1, accountId);
+                System.out.printf("%d. %s%n", i + 1, accountLabel(accountId));
             }
         }
     }

@@ -69,6 +69,66 @@ public class CustomerTest {
     }
 
     @Test
+    public void testRenamingAccountKeepsIdsAndOrder() {
+        Customer customer = new Customer("alice", "password");
+        customer.addAccount("account1");
+        customer.addAccount("account2");
+
+        customer.setAccountNickname("account1", "Savings");
+        customer.setAccountNickname("account1", "  Rainy Day  ");
+
+        assertEquals("account1 (Rainy Day)", customer.getAccountLabel("account1"));
+        assertEquals("account2", customer.getAccountLabel("account2"));
+        assertEquals("account1", customer.getAccountIds().get(0));
+        assertEquals("account2", customer.getAccountIds().get(1));
+    }
+
+    @Test
+    public void testCannotNicknameAnotherCustomersAccount() {
+        Customer alice = new Customer("alice", "password1");
+        Customer bob = new Customer("bob", "password2");
+        alice.addAccount("account1");
+        alice.setAccountNickname("account1", "Rent");
+
+        try {
+            bob.setAccountNickname("account1", "Bills");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertEquals("account1", bob.getAccountLabel("account1"));
+        assertEquals("account1 (Rent)", alice.getAccountLabel("account1"));
+        assertTrue(bob.getAccountIds().isEmpty());
+    }
+
+    @Test
+    public void testInvalidNicknameKeepsPreviousName() {
+        Customer customer = new Customer("alice", "password");
+        customer.addAccount("account1");
+        customer.setAccountNickname("account1", "Savings");
+
+        try {
+            customer.setAccountNickname("account1", "  ");
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+
+        assertEquals("account1 (Savings)", customer.getAccountLabel("account1"));
+    }
+
+    @Test
+    public void testRemovingAccountRemovesNickname() {
+        Customer customer = new Customer("alice", "password");
+        customer.addAccount("account1");
+        customer.setAccountNickname("account1", "Savings");
+        customer.removeAccount("account1");
+
+        assertEquals("account1", customer.getAccountLabel("account1"));
+    }
+
+    @Test
     public void testChangePassword() {
         Customer customer = new Customer("owen", "oldPassword");
 

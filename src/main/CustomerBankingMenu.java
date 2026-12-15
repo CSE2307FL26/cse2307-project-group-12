@@ -13,6 +13,28 @@ public abstract class CustomerBankingMenu extends Menu {
         super(bank, keyboardInput);
     }
 
+    @Override
+    protected String accountLabel(String accountId) {
+        return loggedInCustomer.getAccountLabel(accountId);
+    }
+
+    public void performSetAccountNickname() {
+        // Clear the newline left by the menu selection.
+        keyboardInput.nextLine();
+        System.out.print("Enter a nickname for " + selectedAccountId + " (leave blank to cancel): ");
+        String nickname = keyboardInput.nextLine().trim();
+        if (nickname.isEmpty()) {
+            return;
+        }
+
+        try {
+            loggedInCustomer.setAccountNickname(selectedAccountId, nickname);
+            System.out.println("Nickname updated.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public void performViewAccounts() {
         if (loggedInCustomer == null) {
             System.out.println("Please log in to view your accounts.");

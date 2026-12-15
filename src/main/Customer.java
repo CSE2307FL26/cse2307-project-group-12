@@ -5,7 +5,9 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
@@ -13,6 +15,7 @@ public class Customer {
 
     private final String username;
     private final List<String> accountIds = new ArrayList<>();
+    private final Map<String, String> accountNicknames = new LinkedHashMap<>();
     private byte[] passwordHash;
     private byte[] salt;
 
@@ -96,8 +99,28 @@ public class Customer {
         return accountIds.contains(accountId);
     }
 
+    public void setAccountNickname(String accountId, String nickname) {
+        if (!ownsAccount(accountId)) {
+            throw new IllegalArgumentException("This account does not belong to the customer.");
+        }
+        if (nickname == null || nickname.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nickname cannot be empty.");
+        }
+
+        accountNicknames.put(accountId, nickname.trim());
+    }
+
+    public String getAccountLabel(String accountId) {
+        String nickname = accountNicknames.get(accountId);
+        if (nickname == null) {
+            return accountId;
+        }
+        return accountId + " (" + nickname + ")";
+    }
+
     public void removeAccount(String accountId) {
         accountIds.remove(accountId);
+        accountNicknames.remove(accountId);
     }
 
     public List<String> getAccountIds() {
