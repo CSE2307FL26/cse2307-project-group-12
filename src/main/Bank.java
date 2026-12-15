@@ -54,10 +54,14 @@ public class Bank {
         return accountId;
     }
 
-    public BankAccount getAccount(Customer customer, String accountId) {
+    private void validateCustomer(Customer customer) {
         if (customer == null || customers.get(customer.getUsername()) != customer) {
             throw new IllegalArgumentException("Customer not found.");
         }
+    }
+
+    public BankAccount getAccount(Customer customer, String accountId) {
+        validateCustomer(customer);
         if (!customer.ownsAccount(accountId)) {
             throw new IllegalArgumentException("This account does not belong to the customer.");
         }
@@ -67,6 +71,18 @@ public class Bank {
             throw new IllegalArgumentException("Account not found.");
         }
         return account;
+    }
+
+    public double getCombinedBalance(Customer customer) {
+        validateCustomer(customer);
+        double total = 0;
+
+        for (String accountId : customer.getAccountIds()) {
+            BankAccount account = getAccount(customer, accountId);
+            total += account.getBalance();
+        }
+
+        return total;
     }
 
     public List<String> getAccountIds() {

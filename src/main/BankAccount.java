@@ -8,10 +8,12 @@ public class BankAccount {
     private String accountId;
     private double balance;
     private List<String> transactionHistory;
+    private boolean frozen;
 
     public BankAccount() {
         this.balance = 0;
         this.transactionHistory = new ArrayList<>();
+        this.frozen = false;
     }
 
     void assignAccountId(String accountId) {
@@ -30,6 +32,7 @@ public class BankAccount {
     }
 
     private void deposit(double amount, String transactionType) {
+        checkNotFrozen();
         if(amount > 0) {
             this.balance += amount;
             recordTransaction(transactionType, amount);
@@ -43,6 +46,7 @@ public class BankAccount {
     }
 
     private void withdraw(double amount, String transactionType) {
+        checkNotFrozen();
         if(amount > 0 && amount <= this.balance) {
             this.balance -= amount;
             recordTransaction(transactionType, amount);
@@ -63,6 +67,12 @@ public class BankAccount {
 
         if (otherAccount == this) {
             throw new IllegalArgumentException("Cannot transfer to the same account.");
+        }
+
+        // Check both sides up front so a transfer never half-completes.
+        this.checkNotFrozen();
+        if (otherAccount.isFrozen()) {
+            throw new IllegalArgumentException("The receiving account is frozen and cannot accept transfers.");
         }
 
         String outgoing = otherAccount.accountId == null ? "Transfer out" : "Transfer to " + otherAccount.accountId;
@@ -87,6 +97,31 @@ public class BankAccount {
             recordTransaction("Interest", amount);
         } else {
             throw new IllegalArgumentException("Interest payment must be positive.");
+        }
+    }
+
+    // Freezing blocks deposits, withdrawals, and transfers until the account is unfrozen.
+    public void freeze() {
+        if (frozen) {
+            throw new IllegalArgumentException("Account is already frozen.");
+        }
+        frozen = true;
+    }
+
+    public void unfreeze() {
+        if (!frozen) {
+            throw new IllegalArgumentException("Account is not frozen.");
+        }
+        frozen = false;
+    }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+
+    private void checkNotFrozen() {
+        if (frozen) {
+            throw new IllegalArgumentException("This account is frozen. Deposits, withdrawals, and transfers are not allowed.");
         }
     }
 

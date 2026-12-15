@@ -3,6 +3,7 @@ package test;
 import main.BankAccount;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -344,5 +345,120 @@ public class BankAccountTest {
         account.getTransactionHistory().clear();
 
         assertEquals(1, account.getTransactionHistory().size());
+    }
+        @Test
+    public void testNewAccountIsNotFrozen() {
+        BankAccount account = new BankAccount();
+        assertFalse(account.isFrozen());
+    }
+
+    @Test
+    public void testFreezeAccount() {
+        BankAccount account = new BankAccount();
+        account.freeze();
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testFrozenAccountRejectsDeposit() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freeze();
+        try {
+            account.deposit(50);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        assertEquals(100, account.getBalance(), 0.01);
+        assertEquals(1, account.getTransactionHistory().size());
+    }
+
+    @Test
+    public void testFrozenAccountRejectsWithdrawal() {
+        BankAccount account = new BankAccount();
+        account.deposit(100);
+        account.freeze();
+        try {
+            account.withdraw(50);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        assertEquals(100, account.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testFrozenAccountCannotSendTransfer() {
+        BankAccount source = new BankAccount();
+        BankAccount destination = new BankAccount();
+        source.deposit(100);
+        source.freeze();
+        try {
+            source.transfer(destination, 40);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        assertEquals(100, source.getBalance(), 0.01);
+        assertEquals(0, destination.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testFrozenAccountCannotReceiveTransfer() {
+        BankAccount source = new BankAccount();
+        BankAccount destination = new BankAccount();
+        source.deposit(100);
+        destination.freeze();
+        try {
+            source.transfer(destination, 40);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        // The sender should keep their money when the transfer is blocked.
+        assertEquals(100, source.getBalance(), 0.01);
+        assertEquals(0, destination.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testFreezeAlreadyFrozenAccountFails() {
+        BankAccount account = new BankAccount();
+        account.freeze();
+        try {
+            account.freeze();
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        assertTrue(account.isFrozen());
+    }
+
+    @Test
+    public void testUnfreezeRestoresBanking() {
+        BankAccount account = new BankAccount();
+        BankAccount other = new BankAccount();
+        account.deposit(100);
+        account.freeze();
+        account.unfreeze();
+        assertFalse(account.isFrozen());
+
+        account.deposit(50);
+        account.withdraw(30);
+        account.transfer(other, 20);
+        assertEquals(100, account.getBalance(), 0.01);
+        assertEquals(20, other.getBalance(), 0.01);
+    }
+
+    @Test
+    public void testUnfreezeAccountThatIsNotFrozenFails() {
+        BankAccount account = new BankAccount();
+        try {
+            account.unfreeze();
+            fail();
+        } catch (IllegalArgumentException e) {
+            // test passes
+        }
+        assertFalse(account.isFrozen());
     }
 }
