@@ -173,7 +173,7 @@ public class ClientMenu extends CustomerBankingMenu {
         int choice = getUserSelection(5);
 
         if (choice == 1) {
-            selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
+            performCreateAccount();
         } else if (choice == 3) {
             performChangePassword();
         } else if (choice == 4) {
