@@ -13,6 +13,32 @@ public abstract class CustomerBankingMenu extends Menu {
         super(bank, keyboardInput);
     }
 
+    @Override
+    protected String accountLabel(String accountId) {
+        return loggedInCustomer.getAccountLabel(accountId);
+    }
+
+    public void performSetAccountNickname() {
+        promptForNickname(selectedAccountId);
+    }
+
+    private void promptForNickname(String accountId) {
+        // Clear the newline left by the menu selection.
+        keyboardInput.nextLine();
+        System.out.print("Enter a nickname for " + accountId + " (press Enter to skip): ");
+        String nickname = keyboardInput.nextLine().trim();
+        if (nickname.isEmpty()) {
+            return;
+        }
+
+        try {
+            loggedInCustomer.setAccountNickname(accountId, nickname);
+            System.out.println("Nickname updated.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public void performViewAccounts() {
         if (loggedInCustomer == null) {
             System.out.println("Please log in to view your accounts.");
@@ -150,7 +176,12 @@ public abstract class CustomerBankingMenu extends Menu {
         try {
             String newAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
             System.out.println("New account created: " + newAccountId);
-            System.out.println("Use \"Choose another account\" to switch to it.");
+            promptForNickname(newAccountId);
+            if (selectedAccountId == null) {
+                selectedAccountId = newAccountId;
+            } else {
+                System.out.println("Use \"Choose another account\" to switch to it.");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Could not create account: " + e.getMessage());
         }
