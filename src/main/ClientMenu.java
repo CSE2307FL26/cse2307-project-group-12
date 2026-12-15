@@ -93,8 +93,7 @@ public class ClientMenu extends CustomerBankingMenu {
         System.out.println("10. Log out");
         System.out.println("11. Change password");
         System.out.println("12. View total number of accounts");
-        System.out.println("13. View number of transactions");
-        System.out.println("14. Exit the app");
+        System.out.println("13. Exit the app");
     }
 
     public void processInput(int selection) {
@@ -112,7 +111,7 @@ public class ClientMenu extends CustomerBankingMenu {
                 performTransfer();
                 break;
             case 5:
-                performViewTransactionHistory();
+                new TransactionHistoryMenu(bank, keyboardInput,loggedInCustomer, selectedAccountId).run();
                 break;
             case 6:
                 performCheckBalance();
@@ -134,9 +133,6 @@ public class ClientMenu extends CustomerBankingMenu {
                 break;
             case 12:
                 performViewAccountCount();
-                break;
-            case 13:
-                performViewTransactionCount();
                 break;
         }
     }
@@ -233,11 +229,11 @@ public class ClientMenu extends CustomerBankingMenu {
                 }
             }
             displayOptions();
-            int selection = getUserSelection(14);
+            int selection = getUserSelection(13);
             if (selection == 10) {
                 return MenuResult.BACK;
             }
-            if (selection == 14) {
+            if (selection == 13) {
                 return MenuResult.EXIT;
             }
             processInput(selection);

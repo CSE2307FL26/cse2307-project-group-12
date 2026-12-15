@@ -17,7 +17,7 @@ public class ClientMenuTest {
         String bobAccount = bank.createAccountForCustomer("bob");
 
         String aliceSession = "2\nalice\npassword1\n1\n10\n";
-        String bobSession = "2\nbob\npassword2\n1\n1\n25\n14\n";
+        String bobSession = "2\nbob\npassword2\n1\n1\n25\n13\n";
 
         new ClientMenu(bank, new Scanner(aliceSession + bobSession)).run();
 
