@@ -440,6 +440,67 @@ public class BankTest {
     }
 
     @Test
+    public void testCombinedBalanceWithNoAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+
+        assertEquals(0, bank.getCombinedBalance(bank.getCustomer("alice")), 0.01);
+    }
+
+    @Test
+    public void testCombinedBalanceWithOneAccount() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String accountId = bank.createAccountForCustomer("alice");
+        bank.getAccount(alice, accountId).deposit(25.50);
+
+        assertEquals(25.50, bank.getCombinedBalance(alice), 0.01);
+    }
+
+    @Test
+    public void testCombinedBalanceWithMultipleAccounts() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        Customer alice = bank.getCustomer("alice");
+        String first = bank.createAccountForCustomer("alice");
+        String second = bank.createAccountForCustomer("alice");
+        bank.getAccount(alice, first).deposit(100.25);
+        bank.getAccount(alice, second).deposit(50.50);
+
+        assertEquals(150.75, bank.getCombinedBalance(alice), 0.01);
+    }
+
+    @Test
+    public void testCombinedBalanceExcludesOtherCustomers() {
+        Bank bank = new Bank();
+        bank.registerCustomer("alice", "password123");
+        bank.registerCustomer("bob", "password456");
+        Customer alice = bank.getCustomer("alice");
+        Customer bob = bank.getCustomer("bob");
+        String aliceAccount = bank.createAccountForCustomer("alice");
+        String bobAccount = bank.createAccountForCustomer("bob");
+        bank.getAccount(alice, aliceAccount).deposit(100);
+        bank.getAccount(bob, bobAccount).deposit(40);
+
+        assertEquals(100, bank.getCombinedBalance(alice), 0.01);
+        assertEquals(40, bank.getCombinedBalance(bob), 0.01);
+    }
+
+    @Test
+    public void testCombinedBalanceRejectsUnregisteredCustomer() {
+        Bank bank = new Bank();
+        Customer customer = new Customer("alice", "password123");
+
+        try {
+            bank.getCombinedBalance(customer);
+            fail();
+        } catch (IllegalArgumentException e) {
+            // Expected exception
+        }
+    }
+
+    @Test
     public void testTransferBetweenOwnAccounts() {
         Bank bank = new Bank();
         bank.registerCustomer("alice", "password123");
@@ -452,6 +513,7 @@ public class BankTest {
 
         assertEquals(75, bank.getAccount(alice, source).getBalance(), 0.01);
         assertEquals(25, bank.getAccount(alice, destination).getBalance(), 0.01);
+        assertEquals(100, bank.getCombinedBalance(alice), 0.01);
     }
 
     @Test
