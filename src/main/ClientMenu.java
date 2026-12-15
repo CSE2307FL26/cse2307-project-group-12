@@ -4,6 +4,8 @@ package main;
 import java.util.Scanner;
 
 public class ClientMenu extends CustomerBankingMenu {
+    private static final int EXIT_BANKING_MENU = 14;
+
     public ClientMenu(Bank bank, Scanner keyboardInput) {
         super(bank, keyboardInput);
     }
@@ -80,7 +82,7 @@ public class ClientMenu extends CustomerBankingMenu {
     }
 
     public void displayOptions() {
-        System.out.println("Current selected account: " + selectedAccountId);
+        System.out.println("Current selected account: " + accountLabel(selectedAccountId));
         System.out.println("1. Make a deposit");
         System.out.println("2. Make a withdrawal");
         System.out.println("3. Close this account");
@@ -93,8 +95,8 @@ public class ClientMenu extends CustomerBankingMenu {
         System.out.println("10. Log out");
         System.out.println("11. Change password");
         System.out.println("12. View total number of accounts");
-        System.out.println("13. View number of transactions");
-        System.out.println("14. Exit the app");
+        System.out.println("13. Set or change this account's nickname");
+        System.out.println(EXIT_BANKING_MENU + ". Exit the app");
     }
 
     public void processInput(int selection) {
@@ -112,7 +114,7 @@ public class ClientMenu extends CustomerBankingMenu {
                 performTransfer();
                 break;
             case 5:
-                performViewTransactionHistory();
+                new TransactionHistoryMenu(bank, keyboardInput,loggedInCustomer, selectedAccountId).run();
                 break;
             case 6:
                 performCheckBalance();
@@ -136,7 +138,7 @@ public class ClientMenu extends CustomerBankingMenu {
                 performViewAccountCount();
                 break;
             case 13:
-                performViewTransactionCount();
+                performSetAccountNickname();
                 break;
         }
     }
@@ -171,7 +173,7 @@ public class ClientMenu extends CustomerBankingMenu {
         int choice = getUserSelection(5);
 
         if (choice == 1) {
-            selectedAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
+            performCreateAccount();
         } else if (choice == 3) {
             performChangePassword();
         } else if (choice == 4) {
@@ -233,11 +235,11 @@ public class ClientMenu extends CustomerBankingMenu {
                 }
             }
             displayOptions();
-            int selection = getUserSelection(14);
+            int selection = getUserSelection(EXIT_BANKING_MENU);
             if (selection == 10) {
                 return MenuResult.BACK;
             }
-            if (selection == 14) {
+            if (selection == EXIT_BANKING_MENU) {
                 return MenuResult.EXIT;
             }
             processInput(selection);

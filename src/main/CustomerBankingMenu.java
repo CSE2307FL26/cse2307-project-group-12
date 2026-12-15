@@ -13,6 +13,32 @@ public abstract class CustomerBankingMenu extends Menu {
         super(bank, keyboardInput);
     }
 
+    @Override
+    protected String accountLabel(String accountId) {
+        return loggedInCustomer.getAccountLabel(accountId);
+    }
+
+    public void performSetAccountNickname() {
+        promptForNickname(selectedAccountId);
+    }
+
+    private void promptForNickname(String accountId) {
+        // Clear the newline left by the menu selection.
+        keyboardInput.nextLine();
+        System.out.print("Enter a nickname for " + accountId + " (press Enter to skip): ");
+        String nickname = keyboardInput.nextLine().trim();
+        if (nickname.isEmpty()) {
+            return;
+        }
+
+        try {
+            loggedInCustomer.setAccountNickname(accountId, nickname);
+            System.out.println("Nickname updated.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
     public void performViewAccounts() {
         if (loggedInCustomer == null) {
             System.out.println("Please log in to view your accounts.");
@@ -27,6 +53,7 @@ public abstract class CustomerBankingMenu extends Menu {
         }
 
         displayAccounts(accountIds, loggedInCustomer);
+        System.out.printf("Combined balance: %.2f%n", bank.getCombinedBalance(loggedInCustomer));
     }
 
     public void performViewAccountCount() {
@@ -146,37 +173,16 @@ public abstract class CustomerBankingMenu extends Menu {
         }
     }
 
-    public void performViewTransactionCount() {
-        try {
-            BankAccount account = bank.getAccount(loggedInCustomer, selectedAccountId);
-            int count = account.getTransactionHistory().size();
-            System.out.println("Total number of transactions for " + selectedAccountId + ": " + count);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Could not load transaction count: " + e.getMessage());
-        }
-    }
-
-    public void performViewTransactionHistory() {
-        try {
-            List<String> history = bank.getAccount(loggedInCustomer, selectedAccountId).getTransactionHistory();
-            if (history.isEmpty()) {
-                System.out.println("No transactions yet for " + selectedAccountId + ".");
-                return;
-            }
-            System.out.println("Transaction history for " + selectedAccountId + ":");
-            for (int i = 0; i < history.size(); i++) {
-                System.out.println((i + 1) + ". " + history.get(i));
-            }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Could not load transaction history: " + e.getMessage());
-        }
-    }
-
     public void performCreateAccount() {
         try {
             String newAccountId = bank.createAccountForCustomer(loggedInCustomer.getUsername());
             System.out.println("New account created: " + newAccountId);
-            System.out.println("Use \"Choose another account\" to switch to it.");
+            promptForNickname(newAccountId);
+            if (selectedAccountId == null) {
+                selectedAccountId = newAccountId;
+            } else {
+                System.out.println("Use \"Choose another account\" to switch to it.");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Could not create account: " + e.getMessage());
         }
